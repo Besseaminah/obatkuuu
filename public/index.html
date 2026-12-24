@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBATKU</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="OBATKU: pengingat batas aman pemakaian obat setelah dibuka (beyond use date), dengan dasar ilmiah di setiap hasil.">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Aplikasi ponsel untuk menghitung batas aman pemakaian obat setelah kemasannya dibuka (beyond use date), dengan dasar ilmiah di setiap hasil. Pengguna memilih peran pasien atau apoteker, menambah obat, melihat hitung mundur berbentuk cincin, memotret kemasan obat untuk diusulkan kategorinya, mengecek tanda obat rusak, dan menyimpan pengingat kalender; apoteker membuat QR etiket. Tampilan aplikasi farmasi berwarna toska dan emas dengan header melengkung, menu ikon, dan navigasi bawah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f9f8,#0b1514);--ink:light-dark(#10211f,#e3efed);--mute:light-dark(#566b68,#9db3b0);--pan:light-dark(#ffffff,#13211f);--line:light-dark(#d9e7e4,#243734);--mint:light-dark(#e3f4f0,#16302c);--teal:#0f766e;--deep:#0a4f49;--tx:light-dark(#0f766e,#5fd0c5);--gold:#f2b544;--goldsoft:light-dark(#fdf1d8,#33290f);--red:light-dark(#c0391f,#ff8a6b);--amb:light-dark(#a8670b,#f2b544);--grn:light-dark(#1f7a4d,#6fd39b);--sh:0 10px 30px -12px rgba(10,79,73,.35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:light-dark(#dcebe8,#060c0b);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em;letter-spacing:-.3px}
+a{color:var(--tx)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{padding:10px 18px;border-radius:14px;border:2px solid var(--tx);background:var(--pan);color:var(--tx);font-weight:800}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--pan)}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+.small{font-size:14px;color:var(--mute)}
+.hide{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:430px;margin:0 auto;height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:520px){body{padding:22px 0}.app{height:min(900px,calc(100% - 0px));border-radius:44px;border:10px solid light-dark(#0d2d2a,#1d3a36);box-shadow:0 30px 60px -20px rgba(6,40,36,.5)}}
+#scr{flex:1;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M9 2.5h6v3H9z"/><rect x="6.5" y="5.5" width="11" height="16" rx="2.5"/><path d="M12 10.5v6M9 13.5h6"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM20.5 14v2.5M14 20.5h2.5M18.5 18.5h2v2"/></symbol>
+  <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6M10.5 7.5v3.6M10.5 13.4v.1"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13.5h10L18 7M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6M9 10h4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
+  <symbol id="i-capsule" viewBox="0 0 24 24"><path d="M4.9 13.4l8.5-8.5a3.9 3.9 0 0 1 5.5 5.5l-8.5 8.5a3.9 3.9 0 0 1-5.5-5.5z"/><path d="M9.2 9.2l5.6 5.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-rx" viewBox="0 0 24 24"><path d="M6 20V4h5.5a4 4 0 0 1 0 8H6M10.5 12 19 20.5M19 13.5l-6 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-mortar" viewBox="0 0 24 24"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0zM9 20.5h6M14 11l5.5-7.5"/></symbol>
+</svg>
+
+<div class="app">
+<div id="scr">
+
+<style>
+#v-mulai{min-height:100%;display:flex;flex-direction:column}
+.ob-top{flex:1.1;background:linear-gradient(165deg,#13897f,var(--deep));color:#fff;border-radius:0 0 44px 44px;display:grid;place-items:center;text-align:center;padding:48px 24px 36px;position:relative;overflow:hidden}
+.ob-top h1{font-size:40px;font-weight:800;margin:14px 0 6px}
+.ob-top p{margin:0;color:#d4f3ee;max-width:30ch}
+.deco{position:absolute;inset:0;pointer-events:none;opacity:.14}
+.ob-bot{padding:28px 24px 32px;display:grid;gap:12px}
+.role{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;border-radius:20px;border:1.5px solid var(--line);background:var(--pan);box-shadow:var(--sh)}
+.role b{display:block;font-size:17px}
+.role .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--mint);color:var(--tx);flex:none}
+</style>
+<section id="v-mulai" aria-label="Mulai">
+  <div class="ob-top">
+    <svg class="deco" viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="10"><rect x="-30" y="40" width="170" height="70" rx="35" transform="rotate(-30 55 75)"/><rect x="270" y="250" width="170" height="70" rx="35" transform="rotate(-30 355 285)"/></g><g stroke="#fff" stroke-width="10"><path d="M320 60v50M295 85h50M70 300v40M50 320h40"/></g></svg>
+    <div>
+      <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true"><g transform="rotate(-38 60 60)"><rect x="12" y="38" width="96" height="44" rx="22" fill="#e8fffa"/><path d="M60 38h26a22 22 0 0 1 0 44H60z" fill="var(--gold)"/></g><circle cx="86" cy="88" r="20" fill="var(--deep)" stroke="#e8fffa" stroke-width="4"/><path d="M77 88l6 6 11-12" fill="none" stroke="#e8fffa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1>OBATKU</h1>
+      <p style="margin:2px 0 8px;font-size:12.5px;letter-spacing:.04em;opacity:.9">Optimal BUD Awareness and Tracking for Medication Use</p>
+      <p>Tahu kapan obat harus berhenti dipakai setelah dibuka, lengkap dengan dasar ilmiahnya.</p>
+    </div>
+  </div>
+  <div class="ob-bot">
+    <p style="margin:0;font-weight:800;font-size:18px">Masuk sebagai</p>
+    <button class="role" data-role="pasien"><span class="ic"><svg class="i"><use href="#i-capsule"/></svg></span><span><b>Pasien atau keluarga</b><span class="small">Catat obat yang dibuka dan lihat batas pakainya</span></span></button>
+    <button class="role" data-role="apoteker"><span class="ic"><svg class="i"><use href="#i-rx"/></svg></span><span><b>Apoteker</b><span class="small">Tentukan batas pakai dan buat QR etiket</span></span></button>
+    <p class="small" style="margin:6px 0 0;text-align:center">Tanpa akun. Data tersimpan di perangkatmu.</p>
+  </div>
+</section>
+
+<style>
+.hero{background:linear-gradient(165deg,#13897f,var(--deep));color:#fff;border-radius:0 0 36px 36px;padding:22px 20px 26px;position:relative;overflow:hidden}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative}
+.hero .mini{display:flex;align-items:center;gap:8px;font-weight:800}
+.hero .swap{min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:14px;font-weight:600}
+.hero h2{font-size:28px;margin:18px 0 2px;position:relative}
+.hero .sub{color:#cdeee9;margin:0;position:relative}
+.sched{margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:14px 16px;position:relative}
+.sched .day{font-weight:800;font-size:13px;letter-spacing:.2px;color:#ffe2a6;margin:0 0 6px}
+.sched ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.sched li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.sched li i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--gold);transform:translateY(-1px)}
+.sched li i.merah{background:#ff8a6b}.sched li i.hijau{background:#7ee2b0}.sched li i.abu{background:#cfe3df}
+.sched li span{color:#d5f0eb;font-size:14px}
+.fab{position:absolute;right:18px;bottom:-26px;width:56px;height:56px;border-radius:50%;border:0;background:var(--gold);color:var(--deep);display:grid;place-items:center;box-shadow:0 8px 18px -6px rgba(0,0,0,.4)}
+.fab svg.i{width:28px;height:28px;stroke-width:2.4}
+.grid{margin:42px 16px 0;background:var(--pan);border-radius:26px;padding:16px 8px;box-shadow:var(--sh);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid button{background:none;border:0;display:grid;justify-items:center;gap:8px;padding:8px 4px;border-radius:16px;color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.2}
+.grid button:hover{background:var(--mint)}
+.grid .ic{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(160deg,var(--goldsoft),var(--mint));color:var(--tx)}
+.feat{margin:16px 16px 0;display:grid;gap:12px}
+.feat button{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:22px;border:0;color:var(--ink);background:linear-gradient(100deg,var(--goldsoft),var(--pan) 70%);box-shadow:var(--sh)}
+.feat button.t{background:linear-gradient(100deg,var(--mint),var(--pan) 70%)}
+.feat b{display:block;font-size:17px;color:var(--tx)}
+.feat .blob{width:52px;height:52px;border-radius:18px;background:var(--pan);display:grid;place-items:center;color:var(--tx);flex:none}
+.feat .go{margin-left:auto;font-size:13px;font-weight:800;padding:4px 12px;border-radius:99px;background:var(--teal);color:#fff;flex:none}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 16px 10px}
+.sec h3{margin:0;font-size:19px}
+.sec button{background:none;border:0;color:var(--tx);font-weight:800;min-height:36px}
+.tips{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 6px}
+.tips button{scroll-snap-align:start;flex:0 0 78%;text-align:left;border:0;border-radius:22px;padding:16px;background:var(--pan);color:var(--ink);box-shadow:var(--sh);display:grid;gap:6px}
+.tips .lbl{font-size:12.5px;font-weight:800;color:var(--amb)}
+.tips b{font-size:16px;line-height:1.25}
+</style>
+<section id="v-home" class="hide" aria-label="Beranda">
+  <div class="hero">
+    <svg class="deco" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="8"><rect x="250" y="-20" width="150" height="60" rx="30" transform="rotate(-30 325 10)"/><rect x="-40" y="230" width="150" height="60" rx="30" transform="rotate(20 35 260)"/></g><g stroke="#fff" stroke-width="8"><path d="M200 30v30M185 45h30"/></g></svg>
+    <div class="top">
+      <span class="mini"><svg viewBox="0 0 120 120" width="30" height="30" aria-hidden="true"><g transform="rotate(-38 60 60)"><rect x="12" y="38" width="96" height="44" rx="22" fill="#e8fffa"/><path d="M60 38h26a22 22 0 0 1 0 44H60z" fill="var(--gold)"/></g></svg>OBATKU</span>
+      <button class="swap" id="gantiPeran">Ganti peran</button>
+    </div>
+    <h2 id="halo">Halo</h2>
+    <p class="sub" id="hiTgl"></p>
+    <div class="sched">
+      <p class="day" id="hiSum"></p>
+      <ul id="jadwal"></ul>
+    </div>
+    <button class="fab" data-go="tambah" aria-label="Tambah obat"><svg class="i"><use href="#i-plus"/></svg></button>
+  </div>
+
+  <div class="grid">
+    <button data-go="tambah"><span class="ic"><svg class="i"><use href="#i-bottle"/></svg></span>Tambah obat</button>
+    <button data-go="tambah" data-act="pindai"><span class="ic"><svg class="i"><use href="#i-qr"/></svg></span>Pindai QR etiket</button>
+    <button data-go="obat" data-act="cek"><span class="ic"><svg class="i"><use href="#i-loupe"/></svg></span>Cek obat rusak</button>
+    <button data-go="obat" data-act="ingat"><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>Pengingat</button>
+    <button data-go="buang"><span class="ic"><svg class="i"><use href="#i-bin"/></svg></span>Buang obat</button>
+    <button data-go="sumber"><span class="ic"><svg class="i"><use href="#i-book"/></svg></span>Dasar ilmiah</button>
+  </div>
+
+  <div class="feat" id="feat">
+    <button class="t" data-go="belajar" id="fBelajar"><span class="blob"><svg class="i"><use href="#i-capsule"/></svg></span><span><b>Obat punya dua tanggal</b><span class="small">Kedaluwarsa pabrik dan batas sejak dibuka</span></span><span class="go">Baca</span></button>
+    <button data-go="apoteker" id="fApoteker"><span class="blob"><svg class="i"><use href="#i-mortar"/></svg></span><span><b>Ruang apoteker</b><span class="small">Tetapkan batas pakai dan buat QR etiket</span></span><span class="go">Buka</span></button>
+  </div>
+
+  <div class="sec"><h3>Obat saya</h3><button data-go="obat">Lihat semua</button></div>
+  <div id="homeList" class="mlist"></div>
+
+  <div class="sec"><h3>Tahukah kamu?</h3></div>
+  <div class="tips" role="list">
+    <button role="listitem" data-go="belajar"><span class="lbl">Tetes mata</span><b>Botol multidosis umumnya maksimal 28 hari setelah dibuka</b><span class="small">Pedoman EMA dan USP</span></button>
+    <button role="listitem" data-go="belajar"><span class="lbl">Sirup kering</span><b>Setelah dilarutkan, batas pakainya ikut brosur, sering 7 atau 14 hari</b><span class="small">Label produk dan leaflet NHS</span></button>
+    <button role="listitem" data-go="belajar"><span class="lbl">Antibiotik</span><b>Sisa antibiotik jangan disimpan untuk dipakai lagi</b><span class="small">Bawa ke drop box ABSO</span></button>
+  </div>
+  <div style="height:24px"></div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:3;background:linear-gradient(165deg,#13897f,var(--deep));color:#fff;padding:14px 12px 16px;border-radius:0 0 26px 26px;display:flex;align-items:center;gap:8px}
+.bar button{background:rgba(255,255,255,.14);border:0;color:#fff;width:44px;border-radius:14px;display:grid;place-items:center}
+.bar h2{margin:0;font-size:21px}
+.pad{padding:16px}
+.mlist{display:grid;gap:12px;padding:0 16px}
+.pad .mlist{padding:0}
+.med{position:relative;display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:16px 14px 14px;border-radius:22px;border:0;background:var(--pan);color:var(--ink);box-shadow:var(--sh)}
+.med::before{content:"";position:absolute;left:14px;right:14px;top:6px;border-top:2px dotted var(--line)}
+.ring{--c:var(--grn);width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--mint) 0)}
+.ring>span{width:50px;height:50px;border-radius:50%;background:var(--pan);display:grid;place-items:center;text-align:center;line-height:1}
+.ring b{font-size:19px;font-weight:800;color:var(--c)}
+.ring small{font-size:10.5px;color:var(--mute);display:block}
+.ring.kuning{--c:var(--amb)}.ring.merah{--c:var(--red)}.ring.abu{--c:var(--mute)}
+.med .nm{font-weight:800;display:block;line-height:1.25}
+.med .ln{display:block;font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--mint);color:var(--tx)}
+.chip.w{background:var(--goldsoft);color:var(--amb)}
+.st-hijau{color:var(--grn)}.st-kuning{color:var(--amb)}.st-merah{color:var(--red)}.st-abu{color:var(--mute)}
+#banner{margin:16px 16px 0;padding:12px 14px;border-radius:16px;background:var(--red);color:#fff;font-weight:700;font-size:15px}
+.hint{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--goldsoft);color:var(--ink);font-size:15px}
+.empty{background:var(--pan);border:2px dashed var(--line);border-radius:22px;padding:24px;text-align:center}
+</style>
+<section id="v-obat" class="hide" aria-label="Obat saya">
+  <div class="bar"><button data-go="home" aria-label="Kembali"><svg class="i"><use href="#i-back"/></svg></button><h2>Obat saya</h2></div>
+  <div class="pad">
+    <p id="obatHint" class="hint hide" role="status"></p>
+    <p id="contohNote" class="small hide" style="margin-top:0">Berisi data contoh. <button id="hapusContoh" class="btn" style="min-height:34px;padding:2px 10px;font-size:14px">Hapus contoh</button></p>
+    <div id="list" class="mlist"></div>
+  </div>
+</section>
+
+<style>
+.step{background:var(--pan);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.step h3{font-size:18px}
+.plist{display:grid;gap:8px;margin-top:10px;max-height:340px;overflow:auto}
+.plist button{text-align:left;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--pan);color:var(--ink)}
+.plist button[aria-pressed=true]{border-color:var(--teal);background:var(--mint)}
+.pilih{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pilih button{min-height:52px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:var(--pan);color:var(--ink);font-size:14.5px;font-weight:600;text-align:left}
+.pilih button:hover{border-color:var(--teal)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--goldsoft);color:var(--amb)}
+</style>
+<section id="v-tambah" class="hide" aria-label="Tambah obat">
+  <div class="bar"><button data-go="home" aria-label="Kembali"><svg class="i"><use href="#i-back"/></svg></button><h2>Tambah obat</h2></div>
+  <div class="pad">
+  <div class="step" id="langkah1">
+    <h3>1. Kenali obatnya</h3>
+    <p class="small" style="margin-top:0">Foto kemasan obat (bagian yang ada nama dan bentuk sediaannya) atau QR etiket apotek. Bisa juga ketik kode atau cari di daftar.</p>
+    <label for="fotoQR">Foto kemasan atau QR etiket</label><input id="fotoQR" type="file" accept="image/*" capture="environment">
+    <p class="small" style="margin:6px 0 0">Foto dibaca di perangkat ini dan tidak dikirim ke server mana pun. Jangan memotret bagian etiket yang memuat nama pasien.</p>
+    <div id="ocrBox" class="hide" style="margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--mint)">
+      <p id="ocrStatus" style="margin:0;font-weight:700" role="status"></p>
+      <div id="ocrBar" style="height:8px;border-radius:99px;background:var(--line);margin:8px 0;overflow:hidden"><div id="ocrFill" style="height:100%;width:0;background:var(--teal)"></div></div>
+      <div id="ocrHasil" class="hide">
+        <p style="margin:6px 0 4px">Usulan kategori: <b id="ocrUsul"></b></p>
+        <p class="small" id="ocrAlasan" style="margin:0 0 8px"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="ocrPakai">Ya, benar</button><button class="btn" id="ocrBaru">Simpan sebagai obat baru</button><button class="btn" id="ocrLain">Cari di daftar</button></div>
+        <p id="ocrTanya" style="margin:12px 0 6px;font-weight:700">Bukan itu? Pilih bentuk obatnya:</p>
+        <div id="ocrPilih" class="pilih">
+          <button data-k="G1">Tetes / salep mata, tetes telinga</button>
+          <button data-k="G2">Tetes mata sekali pakai</button>
+          <button data-k="G6">Sirup kering (dicampur air)</button>
+          <button data-k="G7">Sirup / obat cair biasa</button>
+          <button data-k="G7">Krim, salep, atau gel</button>
+          <button data-k="G7">Tablet atau kapsul</button>
+          <button data-k="G8">Insulin</button>
+          <button data-k="G3">Racikan puyer / kapsul</button>
+        </div>
+        <details style="margin-top:10px"><summary>Teks yang terbaca (bisa diperbaiki)</summary><textarea id="ocrTeks" rows="4" style="margin-top:6px"></textarea><button class="btn" id="ocrUlang" style="margin-top:6px">Kategorikan ulang dari teks</button></details>
+      </div>
+    </div>
+    <label for="kodeQR">Atau ketik kode QR</label><div style="display:flex;gap:8px"><input id="kodeQR" placeholder="contoh: TA:P:C02"><button id="bacaKode" class="btn">Baca</button></div>
+    <p id="qrMsg" class="small" role="status"></p>
+    <label for="cari">Cari di daftar obat</label>
+    <input id="cari" placeholder="Nama atau bentuk sediaan">
+    <div id="plist" class="plist"></div>
+    <p class="small">Bertanda "contoh" berarti data contoh, bukan brosur yang diverifikasi. Pilih "Umum" jika obat tidak ada di daftar.</p>
+    <button class="btn pri" id="bukaBaru" style="width:100%;margin-top:6px">+ Tambah obat baru ke daftar</button>
+  </div>
+
+  <div class="step hide" id="formBaru">
+    <h3>Tambah obat baru ke daftar</h3>
+    <p class="small" style="margin-top:0">Isi dari kemasan atau brosur. Data tersimpan di perangkat ini saja dan ditandai "ditambahkan pengguna".</p>
+    <label for="bNama">Nama obat (wajib)</label><input id="bNama" placeholder="nama dagang atau nama generik">
+    <label for="bBentuk">Bentuk sediaan (wajib)</label>
+    <select id="bBentuk">
+      <option value="">Pilih bentuk sediaan</option>
+      <option value="steril_multidosis||mata">Tetes mata, salep mata, atau tetes telinga (botol multidosis)</option>
+      <option value="steril_dosis_tunggal||mata">Tetes mata sekali pakai / minidosis</option>
+      <option value="rekonstitusi||cair">Sirup kering (serbuk dicampur air)</option>
+      <option value="insulin||insulin">Insulin (pena atau vial)</option>
+      <option value="nonsteril_pabrik||cair">Sirup, suspensi, atau obat cair pabrik</option>
+      <option value="nonsteril_pabrik||semipadat">Krim, salep, atau gel pabrik</option>
+      <option value="nonsteril_pabrik||padat">Tablet atau kapsul pabrik</option>
+      <option value="racikan|padat_tidak_berair|padat">Racikan puyer atau kapsul</option>
+      <option value="racikan|berair_tanpa_pengawet|cair">Racikan cair/krim berair tanpa pengawet</option>
+      <option value="racikan|berair_berpengawet|cair">Racikan cair/krim berair berpengawet</option>
+      <option value="racikan|cair_tidak_berair|cair">Racikan cair basis minyak/glikol</option>
+    </select>
+    <label for="bZat">Zat aktif dan kekuatan (opsional)</label><input id="bZat" placeholder="contoh: amoksisilin 125 mg/5 mL">
+    <div class="chk"><label><input type="checkbox" id="bAntib"> Termasuk antibiotik</label></div>
+    <label for="bBud">Batas pakai setelah dibuka menurut brosur (hari, opsional)</label><input id="bBud" type="number" min="1" max="365" inputmode="numeric" placeholder="kosongkan jika brosur tidak menyebutkan">
+    <label for="bSimpan">Cara simpan setelah dibuka (opsional)</label><input id="bSimpan" placeholder="contoh: simpan di kulkas, jangan dibekukan">
+    <label for="bAsal">Sumber informasi</label>
+    <select id="bAsal"><option>Brosur atau kemasan produk</option><option>Informasi dari apoteker</option><option>Lainnya</option></select>
+    <p id="bMsg" class="small" role="status"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" id="simpanBaru">Simpan ke daftar</button><button class="btn" id="batalBaru">Batal</button></div>
+  </div>
+  <div class="step hide" id="formTambah">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">2. Kapan dibuka?</h3><button class="btn" id="gantiObat" style="min-height:38px;padding:4px 12px;font-size:14px">Ganti obat</button></div>
+    <p id="pilihNama" style="font-weight:800;margin:8px 0 0"></p>
+    <p id="verifNote" class="small"></p>
+    <label for="tNama">Nama obat di kemasan (opsional)</label><input id="tNama" placeholder="contoh: nama dagang di kotak">
+    <label for="tBuka">Tanggal dibuka / dilarutkan</label><input id="tBuka" type="date">
+    <label for="tED">Tanggal kedaluwarsa di kemasan (opsional)</label><input id="tED" type="date">
+    <div id="boxTerapi"><label for="tLama">Lama terapi antibiotik (hari)</label><input id="tLama" type="number" min="1" max="60" inputmode="numeric"></div>
+    <div id="boxBrosur"><label for="tBrosur">Batas pakai setelah dibuka yang tertulis di brosur (hari, opsional)</label><input id="tBrosur" type="number" min="1" max="365" inputmode="numeric" placeholder="kosongkan jika tidak ada"><p class="small" style="margin:4px 0 0">Brosur produk selalu didahulukan. Contoh tulisan di brosur: "setelah dilarutkan, gunakan dalam 7 hari".</p></div>
+    <p id="simpanInfo" class="small"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" id="simpanObat">Simpan dan hitung</button><button class="btn" id="batalTambah">Batal</button></div>
+  </div>
+  </div>
+</section>
+
+<style>
+.label-etiket{background:#fff;color:#111;border:2px solid #111;border-radius:14px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center}
+.label-etiket b{font-size:16px}
+#qrBox{width:120px;height:120px;background:#fff}
+#qrBox img,#qrBox canvas{width:120px;height:120px}
+.chk label{font-weight:400;display:flex;gap:10px;align-items:center;margin:6px 0}
+.chk input{width:22px;min-height:22px;height:22px;flex:none}
+</style>
+<section id="v-apoteker" class="hide" aria-label="Ruang apoteker">
+  <div class="bar"><button data-go="home" aria-label="Kembali"><svg class="i"><use href="#i-back"/></svg></button><h2>Ruang apoteker</h2></div>
+  <div class="pad">
+  <p class="small" style="margin-top:0">Apoteker menentukan batas pakai. Sistem hanya memberi saran beserta sumbernya. QR tidak memuat data pasien.</p>
+  <div class="step">
+    <label for="aProd" style="margin-top:0">Obat</label><select id="aProd"></select>
+    <label for="aTgl">Tanggal dilarutkan / diracik / diserahkan</label><input id="aTgl" type="date">
+    <div id="aTerapiBox"><label for="aLama">Lama terapi (hari)</label><input id="aLama" type="number" min="1" max="60" value="7" inputmode="numeric"></div>
+    <label for="aDosis">Dosis sekali minum (mL, opsional)</label><input id="aDosis" type="number" min="0" step="0.1" inputmode="decimal">
+    <div id="saran" style="margin:14px 0 6px;padding:12px 14px;border-radius:16px;background:var(--mint)"></div>
+    <div class="chk" role="radiogroup" aria-label="Keputusan apoteker">
+      <label><input type="radio" name="aKep" id="aSetuju" value="setuju" checked> Setujui saran sistem</label>
+      <label><input type="radio" name="aKep" id="aUbah" value="ubah"> Tetapkan sendiri (misalnya dari brosur)</label>
+    </div>
+    <div id="ubahBox" class="hide">
+      <label for="aBud">Batas pakai (hari)</label><input id="aBud" type="number" min="1" max="365" inputmode="numeric">
+      <label for="aAlasan">Alasan / sumber (wajib)</label><input id="aAlasan" placeholder="contoh: brosur edisi 2026 menyatakan 7 hari">
+    </div>
+    <label for="aApotek">Nama apotek</label><input id="aApotek" value="Apotek Contoh">
+    <label for="aKontak">Kontak apotek</label><input id="aKontak" value="0812-0000-5555">
+    <p class="small">Nama dan kontak apotek di atas adalah contoh.</p>
+    <h3 style="margin-top:14px;font-size:17px">Checklist konseling</h3>
+    <div class="chk" id="ceklis"></div>
+    <button class="btn pri" id="buatQR" style="margin-top:10px;width:100%">Buat QR etiket</button>
+  </div>
+  <div id="hasilQR" class="step hide">
+    <h3>Etiket</h3>
+    <div class="label-etiket"><div id="etiketTeks"></div><div id="qrBox" aria-label="QR etiket"></div></div>
+    <p class="small" style="overflow-wrap:anywhere">Kode QR: <code id="kodeTeks"></code></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="salinKode" class="btn">Salin kode</button>
+      <button id="simpanPNG" class="btn">Simpan gambar QR</button>
+      <button id="cobaPasien" class="btn pri">Coba sebagai pasien</button>
+    </div>
+    <p id="aMsg" class="small" role="status"></p>
+  </div>
+  </div>
+</section>
+
+<style>
+.edu{display:grid;gap:12px}
+.edu article{background:var(--pan);border-radius:22px;padding:16px;box-shadow:var(--sh)}
+.edu h3{font-size:18px;color:var(--tx)}
+.edu p{margin:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.duo div{border-radius:16px;padding:12px;background:var(--mint);font-size:14.5px}
+.duo div+div{background:var(--goldsoft)}
+.duo b{display:block;font-size:22px}
+</style>
+<section id="v-belajar" class="hide" aria-label="Belajar">
+  <div class="bar"><button data-go="home" aria-label="Kembali"><svg class="i"><use href="#i-back"/></svg></button><h2>Belajar</h2></div>
+  <div class="pad edu">
+    <article><h3>Kedaluwarsa vs batas pakai</h3>
+      <div class="duo"><div><b>ED</b>Dari pabrik. Berlaku selama kemasan masih tersegel.</div><div><b>BUD</b>Sejak dibuka, dilarutkan, atau diracik. Biasanya jauh lebih pendek.</div></div>
+      <p>Obat yang kedaluwarsanya masih 2 tahun lagi bisa sudah tidak layak beberapa minggu setelah dibuka. Batas pakai tidak pernah boleh melewati tanggal kedaluwarsa.</p></article>
+    <article><h3>Kenapa obat cair cepat rusak?</h3><p>Air memberi tempat bagi kuman untuk tumbuh dan mempercepat penguraian zat aktif. Pengawet hanya menahan kuman dalam waktu terbatas. Karena itu sirup, krim berair, dan tetes mata punya batas pakai lebih pendek daripada tablet atau puyer.</p></article>
+    <article><h3>Tetes mata harus steril</h3><p>Setiap kali tutup dibuka, kuman dari udara dan jari bisa masuk. Botol multidosis umumnya maksimal 28 hari. Kemasan dosis tunggal tanpa pengawet dipakai segera, paling lama 24 jam.</p></article>
+    <article><h3>Sisa antibiotik jangan disimpan</h3><p>Habiskan sesuai resep. Sisa antibiotik yang diminum lagi tanpa pemeriksaan bisa salah sasaran atau dosisnya kurang, dan membuat kuman lebih mudah kebal.</p></article>
+    <article><h3>Tanda obat rusak</h3><p>Berubah warna atau bau, keruh, berjamur, menggumpal, memisah, lembek, atau retak. Jika ada salah satu tanda ini, hentikan pemakaian walaupun tanggalnya belum lewat.</p></article>
+  </div>
+</section>
+
+<section id="v-buang" class="hide" aria-label="Buang obat">
+  <div class="bar"><button data-go="home" aria-label="Kembali"><svg class="i"><use href="#i-back"/></svg></button><h2>Buang obat dengan benar</h2></div>
+  <div class="pad edu">
+    <article><h3>Bawa ke drop box ABSO</h3><p>Gerakan Ayo Buang Sampah Obat dengan Benar (ABSO) dari BPOM menyediakan drop box di apotek mitra untuk obat sisa, rusak, atau kedaluwarsa.</p></article>
+    <article><h3>Langkahnya</h3><ol style="margin:0;padding-left:20px"><li>Kumpulkan obat yang sudah lewat batas pakai, rusak, atau sisa antibiotik.</li><li>Biarkan di kemasan aslinya agar petugas tahu isinya.</li><li>Bawa ke apotek yang punya drop box ABSO, atau tanyakan apoteker terdekat.</li></ol></article>
+    <article><h3>Jangan</h3><p>Jangan membuang obat cair ke wastafel atau toilet, dan jangan memberikan sisa obat ke orang lain. Jika tidak ada drop box, tanyakan apoteker cara membuang yang aman di rumah.</p></article>
+    <p class="small">Sumber: BPOM, Gerakan ABSO. Lihat menu Dasar ilmiah.</p>
+  </div>
+</section>
+
+<style>
+.src{background:var(--pan);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.src h4{margin:0 0 4px;font-size:16px}
+.tb{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--mint);color:var(--tx)}
+details{margin:0 0 10px}
+summary{cursor:pointer;font-weight:800;min-height:32px}
+.jump{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px}
+.jump a{flex:none;padding:6px 12px;border-radius:99px;background:var(--mint);text-decoration:none;font-weight:700;font-size:14px}
+</style>
+<section id="v-sumber" class="hide" aria-label="Dasar ilmiah">
+  <div class="bar"><button data-go="home" aria-label="Kembali"><svg class="i"><use href="#i-back"/></svg></button><h2>Dasar ilmiah</h2></div>
+  <div class="pad">
+    <p style="margin-top:0">Semua angka berasal dari file sumber ini. Prioritas: brosur produk, lalu pedoman regulator atau farmakope, lalu aturan kategori. Tanpa sumber yang layak, aplikasi tidak memberi angka.</p>
+    <p class="small" id="metaWarn"></p>
+    <div class="jump"><a href="#s-aturan">Aturan</a><a href="#s-konflik">Konflik</a><a href="#s-daftar">Sumber</a></div>
+    <h3 id="s-aturan">Aturan mesin batas pakai</h3><div id="dAturan"></div>
+    <h3 id="s-konflik" style="margin-top:18px">Konflik antar-sumber</h3><div id="dKonflik"></div>
+    <h3 id="s-daftar" style="margin-top:18px">Daftar sumber</h3><div id="dSumber"></div>
+  </div>
+</section>
+
+<div id="banner" class="hide" role="alert"></div>
+<div style="height:24px"></div>
+</div>
+
+<style>
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;background:var(--pan);border-top:1px solid var(--line);padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);padding:4px 0}
+.nav button[aria-current=page]{color:var(--tx)}
+.nav .mid span{width:54px;height:54px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 18px -6px rgba(10,79,73,.6);border:4px solid var(--pan)}
+#ov{position:absolute;inset:0;background:rgba(4,25,22,.55);display:flex;align-items:flex-end;z-index:9}
+#sheet{background:var(--bg);width:100%;max-height:92%;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px 26px}
+#sheet .acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.box{background:var(--pan);border-radius:18px;padding:14px;margin-top:10px;box-shadow:var(--sh)}
+.bigs{font-size:34px;font-weight:800;line-height:1.05}
+</style>
+<nav class="nav" id="nav" aria-label="Navigasi utama">
+  <button data-v="home" aria-current="page"><svg class="i"><use href="#i-home"/></svg>Beranda</button>
+  <button data-v="obat"><svg class="i"><use href="#i-capsule"/></svg>Obat</button>
+  <button data-v="tambah" class="mid" aria-label="Tambah obat"><span><svg class="i"><use href="#i-plus"/></svg></span></button>
+  <button data-v="belajar"><svg class="i"><use href="#i-book"/></svg>Belajar</button>
+  <button data-v="apoteker"><svg class="i"><use href="#i-rx"/></svg>Apoteker</button>
+</nav>
+<div id="ov" class="hide" role="dialog" aria-modal="true" aria-labelledby="dNama"><div id="sheet"></div></div>
+</div>
+
+<style>
+#sheet button{min-height:44px;padding:9px 15px;border-radius:14px;border:2px solid var(--tx);background:var(--pan);color:var(--tx);font-weight:800}
+#sheet button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+#dIsi{scroll-margin-top:12px}
+.btn.gcal{display:flex;align-items:center;gap:8px;margin:6px 0;padding:11px 14px;border-radius:14px;background:#fff;border:1.5px solid var(--line,#d7e7e3);font-weight:700;text-decoration:none;color:inherit}
+.btn.gcal::before{content:'';width:18px;height:18px;flex:none;border-radius:4px;background:conic-gradient(#4285f4 0 25%,#34a853 0 50%,#fbbc04 0 75%,#ea4335 0)}
+.btn.gcal.done{border-color:var(--teal,#0f766e);color:var(--teal,#0f766e)}
+.btn.gcal.done::before{display:none}
+.btn.gcal.hp::before{background:var(--teal,#0f766e);-webkit-mask:none;border-radius:5px}
+#sheet .tag{background:var(--mint);color:var(--tx)}
+</style>
+<script type="application/json" id="dataSumber">{"meta": {"nama": "Basis Sumber Ilmiah BUD - OBATKU", "versi": "0.1-prototipe", "disusun": "2026-12", "peringatan": "Ringkasan sumber ditulis ulang dengan bahasa sederhana, bukan kutipan resmi. OBATKU membantu mengingat, bukan menggantikan konsultasi dengan apoteker.", "cara_pakai": ["Setiap aturan di 'aturan' menunjuk ke id di 'sumber'.", "Layar pasien menampilkan 'ringkasan_awam' + 'tingkat' + 'mekanisme_awam' (tombol Kenapa?).", "Tombol Lihat sumber menampilkan 'ringkasan_teknis', 'url', dan 'dicek'.", "Jika aturan berstatus 'tidak_dipakai', jangan pernah dipakai untuk menghitung BUD.", "Urutan prioritas: brosur produk > pedoman regulator/farmakope > aturan kategori > tidak ada angka."], "tingkat_bukti": {"KUAT_PRODUK": "Dari brosur, label, atau SmPC produk itu sendiri.", "KUAT_REGULATOR": "Pedoman badan regulasi obat atau farmakope.", "SEDANG_ATURAN_UMUM": "Aturan per kategori sediaan, bukan per produk; atau pedoman praktik rumah sakit.", "PENDUKUNG": "Studi penelitian yang menjelaskan mekanisme atau risiko, bukan penentu angka.", "KONTEKS": "Sumber edukasi atau regulasi yang menjelaskan peran dan sistem, bukan angka BUD.", "TIDAK_TERSEDIA": "Tidak ada sumber yang layak. Aplikasi tidak boleh menampilkan angka."}}, "sumber": [{"id": "EMA-1998", "judul": "Note for guidance on maximum shelf-life for sterile products for human use after first opening or following reconstitution", "lembaga": "European Medicines Agency (dahulu EMEA), Committee for Proprietary Medicinal Products", "kode": "CPMP/QWP/159/96 corr", "tahun": 1998, "jenis": "pedoman regulator", "tingkat": "KUAT_REGULATOR", "ringkasan_awam": "Obat steril yang sudah dibuka punya batas pakai. Yang berpengawet umumnya paling lama 28 hari. Yang tanpa pengawet sebaiknya segera dipakai.", "ringkasan_teknis": "Produk steril tanpa pengawet: dari sisi mikrobiologi harus segera digunakan; untuk infus/injeksi, penyimpanan normalnya tidak lebih dari 24 jam pada 2-8 derajat C kecuali disiapkan dalam kondisi aseptik tervalidasi. Produk berair berpengawet dan produk tidak berair: masa simpan setelah dibuka harus dijustifikasi per produk dan normalnya tidak lebih dari 28 hari. Tidak berlaku untuk radiofarmaka dan sediaan racikan.", "berlaku_untuk": ["steril_multidosis", "steril_dosis_tunggal"], "url": "https://www.ema.europa.eu/en/documents/scientific-guideline/note-guidance-maximum-shelf-life-sterile-products-human-use-after-first-opening-or-following-reconstitution_en.pdf", "dicek": "2026-12", "perlu_verifikasi": "Dibaca lewat ringkasan alat, bukan teks lengkap. Pedoman tahun 1998, cek bahwa masih berstatus berlaku di situs EMA."}, {"id": "EMA-INUSE", "judul": "In-use stability testing of human medicinal products - Scientific guideline", "lembaga": "European Medicines Agency", "kode": null, "tahun": null, "jenis": "pedoman regulator", "tingkat": "KUAT_REGULATOR", "ringkasan_awam": "Pabrik obat harus menguji berapa lama obat tetap layak setelah kemasannya dibuka.", "ringkasan_teknis": "Memberi panduan studi yang harus dilakukan untuk menetapkan masa pakai setelah dibuka (in-use shelf life) bagi produk multidosis.", "berlaku_untuk": ["prinsip_brosur"], "url": "https://www.ema.europa.eu/en/use-stability-testing-human-medicinal-products-scientific-guideline", "dicek": "2026-12", "perlu_verifikasi": "Tahun dan kode dokumen belum dicek."}, {"id": "EDA-INUSE-FAQ", "judul": "In-use stability FAQ - Notice to applicants", "lembaga": "Egyptian Drug Authority", "kode": null, "tahun": null, "jenis": "pedoman regulator", "tingkat": "KUAT_REGULATOR", "ringkasan_awam": "Produk multidosis harus punya data masa pakai setelah dibuka, atau alasan ilmiah kenapa data itu tidak perlu.", "ringkasan_teknis": "Studi in-use stability menilai mutu kimia, fisika, dan mikrobiologi setelah produk dibuka, diencerkan, atau dilarutkan. Dokumen registrasi produk multidosis harus memuat data in-use yang mendukung masa pakai yang dicantumkan, atau justifikasi ilmiah. Sediaan padat oral umumnya lebih stabil setelah dibuka.", "berlaku_untuk": ["prinsip_brosur", "tidak_ada_data"], "url": "https://www.edaegypt.gov.eg/media/a5sd2r5z/in-use-faq_notice-to-applicant.pdf", "dicek": "2026-12", "perlu_verifikasi": "Regulator Mesir, dipakai sebagai contoh prinsip internasional, bukan aturan yang berlaku di Indonesia."}, {"id": "NHS-SPS-EYE", "judul": "In-use shelf life of eye drops and ointments", "lembaga": "NHS Specialist Pharmacy Service (Inggris)", "kode": null, "tahun": null, "jenis": "pedoman praktik", "tingkat": "SEDANG_ATURAN_UMUM", "ringkasan_awam": "Batas pakai tetes mata mengikuti petunjuk pabrik. Jika tidak ada, ditentukan dengan menimbang risikonya.", "ringkasan_teknis": "Masa pakai sediaan mata setelah dibuka ditetapkan untuk menekan risiko pencemaran dan pertumbuhan mikroba; dasarnya rekomendasi pabrik, dan jika tidak ada, pendekatan berbasis risiko.", "berlaku_untuk": ["steril_multidosis", "prinsip_brosur"], "url": "https://sps.nhs.uk/articles/in-use-shelf-life-of-eye-drops-and-ointments/", "dicek": "2026-12", "perlu_verifikasi": "Hanya ringkasan halaman yang terbaca; tahun pembaruan belum dicek."}, {"id": "USP-795-2023", "judul": "General Chapter \u003c795> Pharmaceutical Compounding - Nonsterile Preparations", "lembaga": "United States Pharmacopeia", "kode": "USP \u003c795>", "tahun": 2023, "jenis": "farmakope", "tingkat": "KUAT_REGULATOR", "ringkasan_awam": "Standar farmakope Amerika untuk obat racikan. Racikan yang mengandung air cepat rusak (14-35 hari); racikan kering lebih awet (sampai 180 hari).", "ringkasan_teknis": "Batas BUD tanpa data stabilitas khusus, dibagi menurut aktivitas air (aw): berair tanpa pengawet (aw >= 0,60) 14 hari di kulkas; berair berpengawet 35 hari (suhu ruang terkendali atau kulkas); cairan oral tidak berair (aw \u003c 0,60) 90 hari; sediaan tidak berair lain (kapsul, tablet, granul, serbuk, topikal tidak berair, supositoria, troches) 180 hari. BUD tidak boleh melewati tanggal kedaluwarsa bahan yang paling awal. Revisi diterbitkan 1 November 2022 dan resmi berlaku 1 November 2023. KHUSUS OBAT RACIKAN, bukan untuk obat pabrik yang dibuka.", "berlaku_untuk": ["racikan_berair_tanpa_pengawet", "racikan_berair_berpengawet", "racikan_cair_tidak_berair", "racikan_padat_tidak_berair", "batas_ed"], "url": "https://www.mbp.ms.gov/sites/default/files/2023-03/USP_Compounding_BUD_Fact_Sheet.pdf", "url_pendukung": ["https://ncpa.org/sites/default/files/2022-11/2022-ncpa-usp-presentation.pdf", "https://commerce.utah.gov/wp-content/uploads/2022/12/USP22_HQS_Compounding_795_FAQ_Document_V2a.pdf"], "dicek": "2026-12", "perlu_verifikasi": "Angka diambil dari dokumen sekunder (lembar fakta dan presentasi). Teks asli USP berbayar dan belum dibaca."}, {"id": "USP-797-2023", "judul": "General Chapter \u003c797> Pharmaceutical Compounding - Sterile Preparations", "lembaga": "United States Pharmacopeia", "kode": "USP \u003c797>", "tahun": 2023, "jenis": "farmakope", "tingkat": "KUAT_REGULATOR", "ringkasan_awam": "Obat steril multidosis yang sudah dibuka atau ditusuk paling lama 28 hari.", "ringkasan_teknis": "Setelah sediaan steril multidosis diserahkan dan pertama kali dibuka atau ditusuk, BUD-nya 28 hari atau kurang.", "berlaku_untuk": ["steril_multidosis"], "url": "https://pccarx.com/Blog/usp-chapters-795-and-797-related-changes-to-pcca-formulations", "dicek": "2026-12", "perlu_verifikasi": "Diambil dari ringkasan pihak ketiga (PCCA). Teks asli USP belum dibaca. Konteks aslinya sediaan steril racikan."}, {"id": "KEMENKES-2024A", "judul": "Apa itu Beyond Use Date", "lembaga": "Direktorat Pelayanan Kesehatan Kemenkes RI (artikel edukasi; penulis Dwi Aprilia Astuti, S.Farm, RSUP Fatmawati)", "kode": null, "tahun": 2024, "jenis": "artikel edukasi", "tingkat": "SEDANG_ATURAN_UMUM", "ringkasan_awam": "Artikel edukasi Kemenkes: tetes mata, salep mata, dan tetes telinga 28 hari setelah dibuka; pena insulin 28 hari di suhu ruang.", "ringkasan_teknis": "Mencantumkan: sediaan steril multidosis (tetes mata, salep mata, tetes telinga) 28 hari; tetes mata minidosis 3 hari; pena insulin 28 hari pada suhu ruang; kosmetik 12 bulan; racikan semipadat 30 hari; larutan berair tanpa pengawet (contoh sirup kering antibiotik) 7 hari; berair berpengawet hingga 35 hari; tidak berair 90 hari. Merujuk Christina (2012), Kusuma dkk. (2020), dan USP \u003c795> (2022). Terbit 15 Januari 2024.", "berlaku_untuk": ["steril_multidosis", "insulin", "konteks_indonesia"], "url": "https://keslan.kemkes.go.id/view_artikel/3101/apa-itu-beyond-use-date", "dicek": "2026-12", "perlu_verifikasi": "Artikel edukasi, bukan peraturan atau pedoman resmi. Beberapa angkanya berbeda dari EMA dan label produk (lihat bagian konflik)."}, {"id": "KEMENKES-2024B", "judul": "Beyond Use Date", "lembaga": "Direktorat Pelayanan Kesehatan Kemenkes RI (artikel edukasi; penulis Dwi Aprilia Astuti, S.Farm, RSUP Fatmawati)", "kode": null, "tahun": 2024, "jenis": "artikel edukasi", "tingkat": "SEDANG_ATURAN_UMUM", "ringkasan_awam": "Artikel edukasi Kemenkes tentang batas pakai per bentuk sediaan, termasuk racikan puyer dan kapsul.", "ringkasan_teknis": "Mencantumkan: berair tanpa pengawet (contoh sirup kering antibiotik) 7 hari; berair berpengawet 35 hari; cairan oral tidak berair 90 hari; sediaan bebas air (kapsul, puyer) 180 hari; racikan kering tidak lebih dari 6 bulan. Untuk padat dan semipadat tanpa keterangan BUD dipakai aturan berbasis ED dan 1 tahun, tetapi teks aslinya rusak sehingga batasnya tidak jelas. Terbit 31 Januari 2024.", "berlaku_untuk": ["racikan_padat_tidak_berair", "konteks_indonesia"], "url": "https://keslan.kemkes.go.id/view_artikel/3147/beyond-use-date", "dicek": "2026-12", "perlu_verifikasi": "Artikel edukasi. Bagian aturan sediaan padat rusak di halaman sumber."}, {"id": "LABEL-AMOX-US", "judul": "Label amoksisilin serbuk untuk suspensi oral (dikutip dalam protokol uji klinis NCT02891915)", "lembaga": "Label produk AS, dikutip ClinicalTrials.gov", "kode": "NCT02891915", "tahun": null, "jenis": "label produk", "tingkat": "KUAT_PRODUK", "ringkasan_awam": "Contoh label amoksisilin: setelah dilarutkan, sisa sirup tidak boleh dipakai lagi setelah 14 hari.", "ringkasan_teknis": "Setelah rekonstitusi, baik disimpan di kulkas maupun suhu ruang, sisa suspensi tidak boleh digunakan setelah 14 hari; penyimpanan di kulkas lebih disarankan tetapi tidak wajib.", "berlaku_untuk": ["rekonstitusi"], "url": "https://cdn.clinicaltrials.gov/large-docs/15/NCT02891915/Prot_000.pdf", "dicek": "2026-12", "perlu_verifikasi": "Label AS. Brosur produk amoksisilin yang beredar di Indonesia bisa berbeda; wajib dicek per produk."}, {"id": "NHS-ALDERHEY", "judul": "How to Prepare (Reconstitute) an Antibiotic Powder for Oral Solution (PIAG M34)", "lembaga": "Alder Hey Children's NHS Foundation Trust (Inggris)", "kode": "PIAG M34", "tahun": 2023, "jenis": "leaflet rumah sakit", "tingkat": "SEDANG_ATURAN_UMUM", "ringkasan_awam": "Setelah sirup antibiotik dilarutkan, batas pakainya jadi lebih pendek, biasanya 7 atau 14 hari. Tanggalnya ditulis di label.", "ringkasan_teknis": "Setelah rekonstitusi, tanggal 'jangan dipakai setelah' harus ditulis di label karena kedaluwarsa asli menjadi lebih pendek; biasanya 7 atau 14 hari tergantung stabilitas produk. Cara simpan (kulkas atau suhu ruang) tercantum di label.", "berlaku_untuk": ["rekonstitusi"], "url": "https://www.alderhey.nhs.uk/wp-content/uploads/2023/06/How-to-Prepare-Reconstitute-an-Antibiotic-Powder-for-Oral-Solution-PIAG-M34.pdf", "dicek": "2026-12", "perlu_verifikasi": null}, {"id": "NUH-2018", "judul": "How to Prepare, Administer and Store Oral Liquid Antibiotics?", "lembaga": "National University Hospital Pharmacy (Singapura)", "kode": null, "tahun": 2018, "jenis": "leaflet rumah sakit", "tingkat": "SEDANG_ATURAN_UMUM", "ringkasan_awam": "Sisa sirup antibiotik dibuang setelah pengobatan selesai atau setelah batas pakainya habis, mana yang lebih dulu.", "ringkasan_teknis": "Suspensi yang sudah dilarutkan stabil selama waktu yang tertera di label produk. Sisa suspensi dibuang setelah terapi selesai atau setelah batas pakai sejak rekonstitusi. Simpan di kulkas 2-8 derajat C atau sesuai label; jangan dibekukan.", "berlaku_untuk": ["rekonstitusi", "antibiotik_selesai"], "url": "https://www.nuh.com.sg/docs/nuhlibraries/content-document/care-at-nuh/specialties/pharmacy/pharmacy-patient-education/how-to-prepare-administer-and-store-oral-liquid-antibiotics.pdf", "dicek": "2026-12", "perlu_verifikasi": null}, {"id": "NHS-ENHERTS-2018", "judul": "Reconstituting (making up) antibiotic liquids at home", "lembaga": "East and North Hertfordshire NHS Trust (Inggris)", "kode": null, "tahun": 2018, "jenis": "leaflet rumah sakit", "tingkat": "SEDANG_ATURAN_UMUM", "ringkasan_awam": "Tulis tanggal sirup dilarutkan dan batas pakainya. Habiskan sesuai resep. Sisa obat dibawa ke apotek untuk dibuang.", "ringkasan_teknis": "Pengasuh diminta menulis tanggal rekonstitusi dan tanggal kedaluwarsanya di label, menyelesaikan terapi sesuai instruksi, dan mengembalikan sisa obat ke apotek komunitas untuk dimusnahkan.", "berlaku_untuk": ["rekonstitusi", "antibiotik_selesai"], "url": "https://www.enherts-tr.nhs.uk/resources/reconstituting-making-up-antibiotic-liquids-at-home-childrens-medicines-2/reconstituting-antibiotic-liquids-at-home-final-v2", "dicek": "2026-12", "perlu_verifikasi": "Tanggal tinjauan ulang dokumen tercantum Juni 2021; cek apakah ada versi lebih baru."}, {"id": "INSULIN-REVIEW-PMC", "judul": "Tinjauan masa simpan insulin setelah dipakai menurut label produk (PMC7783014)", "lembaga": "Artikel jurnal di PubMed Central", "kode": "PMC7783014", "tahun": null, "jenis": "tinjauan literatur", "tingkat": "PENDUKUNG", "ringkasan_awam": "Batas pakai insulin setelah dibuka berbeda-beda menurut merek, dari sekitar 2 minggu sampai 6 minggu.", "ringkasan_teknis": "Tabel label insulin menunjukkan variasi masa pakai setelah pemakaian pertama, misalnya pena glargin tertentu 28 hari pada 30 derajat C, sebagian pena 6 minggu, dan pena insulin NPH tertentu 14 hari.", "berlaku_untuk": ["insulin"], "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7783014", "dicek": "2026-12", "perlu_verifikasi": "Judul lengkap, penulis, dan tahun belum dicek."}, {"id": "LILLY-HUMULIN", "judul": "How should Humulin (insulin human) be stored?", "lembaga": "Eli Lilly Medical Information UK, merujuk SmPC Humulin", "kode": null, "tahun": null, "jenis": "informasi produk (SmPC)", "tingkat": "KUAT_PRODUK", "ringkasan_awam": "Contoh merek insulin: setelah mulai dipakai, simpan di suhu ruang di bawah 30 derajat C dan pakai maksimal 28 hari.", "ringkasan_teknis": "Sebelum dipakai disimpan di kulkas 2-8 derajat C. Setelah pemakaian pertama disimpan di suhu ruang di bawah 30 derajat C; masa pakai setelah pemakaian pertama 28 hari. Pena yang sedang dipakai tidak disimpan di kulkas.", "berlaku_untuk": ["insulin"], "url": "https://medical.lilly.com/uk/products/answers/how-should-humulin-insulin-human-be-stored-180836", "dicek": "2026-12", "perlu_verifikasi": "Berlaku untuk merek ini saja. Merek lain wajib dicek sendiri."}, {"id": "COCHRANE-INSULIN", "judul": "Thermal stability and storage of human insulin", "lembaga": "Cochrane Database of Systematic Reviews (Richter B, Bongaerts B, Metzendorf M-I)", "kode": "CD015385", "doi": "10.1002/14651858.CD015385.pub2", "tahun": 2023, "jenis": "tinjauan sistematis", "tingkat": "PENDUKUNG", "ringkasan_awam": "Rekomendasi masa pakai insulin manusia setelah dibuka bervariasi luas, jadi tidak boleh disamaratakan.", "ringkasan_teknis": "Rekomendasi masa pakai insulin manusia setelah dibuka berkisar 10 sampai 45 hari, dengan batas suhu yang berbeda-beda. Beberapa studi menemukan penurunan aktivitas insulin pada suhu tinggi (37 derajat C).", "berlaku_untuk": ["insulin"], "url": "https://es.cochrane.org/sites/es.cochrane.org/files/uploads/Embargos/2023/embargoed_cd015385_thermal-stability-and-storage-of-human-insulin.pdf", "dicek": "2026-12", "perlu_verifikasi": "Yang terbaca adalah versi embargo. Cari versi terbit final lewat DOI."}, {"id": "STUDI-TETESMATA-PMC6501278", "judul": "Kontaminasi dan pola resistansi antimikroba pada larutan mata yang sedang dipakai (PMC6501278)", "lembaga": "Artikel jurnal di PubMed Central", "kode": "PMC6501278", "tahun": null, "jenis": "studi potong lintang", "tingkat": "PENDUKUNG", "ringkasan_awam": "Penelitian menemukan banyak tetes mata yang sudah lama dipakai ternyata tercemar kuman, dan makin lama dipakai makin berisiko.", "ringkasan_teknis": "Sampel tetes mata yang dipakai rata-rata dua minggu: 51 dari 70 (72,8%) tercemar; pencemaran berhubungan bermakna dengan lama pemakaian. Angka pencemaran di literatur sangat bervariasi (0,07%-35,8%), sehingga angka ini adalah temuan satu lokasi.", "berlaku_untuk": ["steril_multidosis"], "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6501278", "dicek": "2026-12", "perlu_verifikasi": "Judul lengkap, penulis, tahun, dan negara belum dicek. Setting rumah sakit, bukan rumah tangga."}, {"id": "STUDI-TETESMATA-PMC5598307", "judul": "Kontaminasi bakteri pada obat mata yang sedang dipakai di RS Pendidikan Universitas Gondar (PMC5598307)", "lembaga": "Artikel jurnal di PubMed Central", "kode": "PMC5598307", "tahun": null, "jenis": "studi potong lintang", "tingkat": "PENDUKUNG", "ringkasan_awam": "Obat mata yang dipakai lebih lama dan dipakai banyak orang lebih sering tercemar.", "ringkasan_teknis": "Dari 100 obat mata yang dipakai pasien dan tenaga kesehatan, 11% tercemar. Pemakaian bersama dan durasi pakai lebih lama berhubungan dengan pencemaran lebih tinggi. Pengawet saja tidak cukup menjamin sterilitas selama pemakaian.", "berlaku_untuk": ["steril_multidosis"], "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5598307", "dicek": "2026-12", "perlu_verifikasi": "Data dikumpulkan Januari-April 2013; tahun terbit belum dicek. Setting rumah sakit."}, {"id": "STUDI-SDU-2024", "judul": "Multiple use of preservative-free single dose unit dexamethasone 0.1% eye drops is safe within 24 hours", "lembaga": "BMJ Open Ophthalmology", "kode": null, "tahun": 2024, "jenis": "studi prospektif", "tingkat": "PENDUKUNG", "ringkasan_awam": "Tetes mata dosis tunggal tanpa pengawet yang dipakai berulang oleh orang yang sama tidak bertambah tercemar dalam 24 jam.", "ringkasan_teknis": "110 mata pasien bedah: angka pencemaran tidak meningkat bermakna dari saat dibuka sampai 24 jam setelah pemakaian berulang. Pencemaran lebih mungkin berasal dari flora ujung jari. Mendukung batas maksimal 24 jam, bukan lebih.", "berlaku_untuk": ["steril_dosis_tunggal"], "url": "https://doaj.org/article/e99e74f63c3448878118939e78197f46", "dicek": "2026-12", "perlu_verifikasi": "Studi kecil, satu produk, setting rumah sakit."}, {"id": "STUDI-REKONSTITUSI-SL-2024", "judul": "Reconstitution of oral antibiotic suspensions for paediatric use in households: a cross-sectional study among caregivers of 3-5-year-old children from a selected district, Sri Lanka", "lembaga": "BMC Pediatrics, 24: 241", "kode": null, "doi": "10.1186/s12887-024-04725-y", "tahun": 2024, "jenis": "studi potong lintang", "tingkat": "PENDUKUNG", "ringkasan_awam": "Banyak orang tua belum tepat saat melarutkan sirup antibiotik anak di rumah.", "ringkasan_teknis": "Dari 820 pengasuh, 56,0% menunjukkan kinerja baik saat memperagakan rekonstitusi suspensi antibiotik anak; sisanya melakukan kesalahan pada langkah-langkah penting.", "berlaku_untuk": ["rekonstitusi"], "url": "https://dx.doi.org/10.1186/s12887-024-04725-y", "dicek": "2026-12", "perlu_verifikasi": "Data Sri Lanka, belum ada data Indonesia."}, {"id": "PP-51-2009", "judul": "Peraturan Pemerintah Nomor 51 Tahun 2009 tentang Pekerjaan Kefarmasian", "lembaga": "Pemerintah Republik Indonesia", "kode": "PP 51/2009", "tahun": 2009, "jenis": "regulasi Indonesia", "tingkat": "KONTEKS", "ringkasan_awam": "Pelayanan informasi obat adalah bagian dari pekerjaan apoteker.", "ringkasan_teknis": "Pekerjaan kefarmasian mencakup pembuatan termasuk pengendalian mutu sediaan farmasi, pengamanan, pengadaan, penyimpanan, distribusi, pengelolaan obat, pelayanan obat atas resep dokter, dan pelayanan informasi obat.", "berlaku_untuk": ["peran_apoteker"], "url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2009/51TAHUN2009PP.htm", "dicek": "2026-12", "perlu_verifikasi": "Cek apakah ada perubahan regulasi setelah UU 17/2023 tentang Kesehatan."}, {"id": "PMK-73-2016", "judul": "Peraturan Menteri Kesehatan Nomor 73 Tahun 2016 tentang Standar Pelayanan Kefarmasian di Apotek", "lembaga": "Kementerian Kesehatan RI", "kode": "PMK 73/2016", "tahun": 2016, "jenis": "regulasi Indonesia", "tingkat": "KONTEKS", "ringkasan_awam": "Saat menyerahkan obat, apotek wajib memberi informasi dan mencegah kesalahan obat.", "ringkasan_teknis": "Standar mencakup pengelolaan sediaan farmasi dan pelayanan farmasi klinik. Alur pelayanan resep sampai penyerahan disertai pemberian informasi, dengan upaya pencegahan kesalahan pemberian obat di setiap tahap.", "berlaku_untuk": ["peran_apoteker"], "url": null, "dicek": "2026-12", "perlu_verifikasi": "Tautan resmi belum dicek; cari di jdih.kemkes.go.id. Isi dikutip lewat repositori sekunder. Cek apakah sudah diganti regulasi yang lebih baru."}, {"id": "BPOM-ABSO", "judul": "BPOM Perluas Akses Pembuangan Sampah Obat yang Aman melalui Gerakan ABSO", "lembaga": "Badan Pengawas Obat dan Makanan RI", "kode": null, "tahun": null, "jenis": "program pemerintah", "tingkat": "KONTEKS", "ringkasan_awam": "Obat yang sudah tidak dipakai atau kedaluwarsa bisa dibuang ke drop box program ABSO di apotek mitra.", "ringkasan_teknis": "Gerakan Ayo Buang Sampah Obat dengan Benar (ABSO) menyediakan titik pengumpulan obat sisa di apotek, dibingkai juga sebagai upaya pengendalian resistansi antimikroba.", "berlaku_untuk": ["buang_obat", "antibiotik_selesai"], "url": "https://www.pom.go.id/berita/bpom-perluas-akses-pembuangan-sampah-obat-yang-aman-melalui-gerakan-abso", "dicek": "2026-12", "perlu_verifikasi": "Tanggal berita belum dicek."}, {"id": "KFA-SATUSEHAT", "judul": "Kamus Farmasi dan Alat Kesehatan (KFA) - Lampiran Terminologi SATUSEHAT", "lembaga": "Kementerian Kesehatan RI, platform SATUSEHAT", "kode": null, "tahun": null, "jenis": "basis data nasional", "tingkat": "KONTEKS", "ringkasan_awam": "Kamus obat nasional yang memberi kode unik dan bentuk sediaan untuk setiap obat berizin edar.", "ringkasan_teknis": "Kode Produk Obat Virtual (92xxxxxx) dinamai dengan pola zat aktif + kekuatan + satuan + bentuk sediaan, dengan atribut zat aktif, kekuatan, golongan obat, bentuk sediaan, dan kelas terapi ATC WHO. Dipakai aplikasi untuk mengenali jenis obat, bukan untuk menentukan BUD.", "berlaku_untuk": ["identifikasi_obat"], "url": "https://satusehat.kemkes.go.id/platform/docs/id/terminology/lampiran-terminologi/rme-rawat-jalan1/", "dicek": "2026-12", "perlu_verifikasi": "Syarat akses API belum dicek."}, {"id": "BPOM-2D-2022", "judul": "Peraturan BPOM Nomor 22 Tahun 2022 tentang Penerapan 2D Barcode dalam Pengawasan Obat dan Makanan", "lembaga": "Badan Pengawas Obat dan Makanan RI", "kode": "PerBPOM 22/2022", "tahun": 2022, "jenis": "regulasi Indonesia", "tingkat": "KONTEKS", "ringkasan_awam": "Kemasan obat memuat kode 2D dari BPOM untuk mengecek legalitas, dan pada obat keras juga nomor bets dan kedaluwarsa.", "ringkasan_teknis": "Dua metode: Identifikasi (verifikasi legalitas berbasis izin edar) dan Otentifikasi (menelusuri legalitas, nomor bets, kedaluwarsa, dan/atau nomor serial), dengan otentifikasi untuk obat keras, narkotika, dan psikotropika. Menggantikan PerBPOM 33/2018.", "berlaku_untuk": ["identifikasi_obat"], "url": "https://pasal.id/peraturan/perban/peraturan-bpom-no-22-tahun-2022", "dicek": "2026-12", "perlu_verifikasi": "Isi teknis kode (format data) belum dicek. Tautan dari agregator; ganti dengan tautan JDIH BPOM."}], "aturan": [{"id": "R00-TANDA-RUSAK", "urutan": 1, "kondisi": "Pengguna mencentang minimal satu tanda kerusakan fisik.", "hasil": "STOP sekarang, apa pun tanggalnya.", "bud_hari": 0, "sumber": [], "tingkat": "SEDANG_ATURAN_UMUM", "mekanisme_awam": "Perubahan warna, bau, kekeruhan, gumpalan, atau jamur menandakan obat sudah berubah secara kimia atau tercemar kuman. Obat seperti ini bisa tidak bekerja atau membahayakan.", "catatan": "BELUM ADA SUMBER yang dicek di sesi ini. Tambahkan rujukan buku farmasetika atau Farmakope sebelum dipakai di poster."}, {"id": "R01-ANTIBIOTIK-SELESAI", "urutan": 2, "kondisi": "Produk antibiotik DAN tanggal selesai terapi sudah lewat.", "hasil": "STOP. Buang sisa ke drop box ABSO. Jangan disimpan untuk dipakai lagi.", "bud_hari": null, "sumber": ["NUH-2018", "NHS-ENHERTS-2018", "BPOM-ABSO"], "tingkat": "SEDANG_ATURAN_UMUM", "mekanisme_awam": "Antibiotik sisa yang diminum lagi tanpa pemeriksaan bisa salah sasaran atau dosisnya kurang. Kebiasaan ini membuat kuman lebih mudah kebal terhadap antibiotik.", "catatan": null}, {"id": "R02-BROSUR-PRIORITAS", "urutan": 3, "kondisi": "Produk punya angka batas pakai setelah dibuka/dilarutkan di brosur atau label.", "hasil": "Pakai angka brosur. Jika brosur membedakan kulkas dan suhu ruang, pakai sesuai pilihan penyimpanan.", "bud_hari": "dari_brosur", "sumber": ["EMA-INUSE", "EDA-INUSE-FAQ", "NHS-SPS-EYE"], "tingkat": "KUAT_PRODUK", "mekanisme_awam": "Pabrik sudah menguji produk ini sendiri setelah dibuka. Angka dari pabrik paling tepat untuk produk itu.", "catatan": "Angka brosur harus diisi apoteker kurator ke basis data produk, lengkap dengan tanggal dicek."}, {"id": "R03-STERIL-MULTIDOSIS", "urutan": 4, "kondisi": "Kategori steril multidosis (tetes mata, salep mata, tetes telinga steril) tanpa data brosur.", "hasil": "28 hari sejak dibuka.", "bud_hari": 28, "sumber": ["EMA-1998", "USP-797-2023", "KEMENKES-2024A", "NHS-SPS-EYE"], "sumber_pendukung": ["STUDI-TETESMATA-PMC6501278", "STUDI-TETESMATA-PMC5598307"], "tingkat": "KUAT_REGULATOR", "mekanisme_awam": "Setiap kali tutup dibuka, kuman bisa masuk. Pengawet hanya menahan kuman dalam waktu terbatas. Penelitian menunjukkan risiko pencemaran naik seiring lamanya botol dipakai.", "catatan": "Batas maksimal. Brosur produk bisa menetapkan lebih pendek."}, {"id": "R04-STERIL-DOSIS-TUNGGAL", "urutan": 5, "kondisi": "Kategori steril tanpa pengawet / dosis tunggal / minidosis tanpa data brosur.", "hasil": "Segera dipakai; maksimal 24 jam (aplikasi membulatkan menjadi 1 hari).", "bud_hari": 1, "sumber": ["EMA-1998"], "sumber_pendukung": ["STUDI-SDU-2024"], "tingkat": "KUAT_REGULATOR", "mekanisme_awam": "Tanpa pengawet, tidak ada yang menahan kuman setelah kemasan dibuka. Karena itu obat ini dirancang untuk dipakai sekali atau dalam waktu sangat singkat.", "catatan": "Berbeda dengan artikel Kemenkes (3 hari). Lihat konflik K01."}, {"id": "R05-REKONSTITUSI", "urutan": 6, "kondisi": "Serbuk untuk suspensi/larutan oral (sirup kering) setelah dilarutkan.", "hasil": "WAJIB pakai angka brosur. Tanpa brosur: jangan beri angka, tampilkan 'Tanyakan apoteker'.", "bud_hari": "dari_brosur", "contoh": "Amoksisilin (label AS): 14 hari.", "sumber": ["LABEL-AMOX-US", "NHS-ALDERHEY", "NUH-2018"], "sumber_pendukung": ["STUDI-REKONSTITUSI-SL-2024"], "tingkat": "KUAT_PRODUK", "mekanisme_awam": "Antibiotik dalam bentuk serbuk tahan lama. Begitu dicampur air, zat aktifnya mulai terurai dan kuman lebih mudah tumbuh. Karena itu batas pakainya jadi jauh lebih pendek, biasanya 7 atau 14 hari.", "catatan": "Berbeda dengan artikel Kemenkes (7 hari untuk semua sirup kering antibiotik). Lihat konflik K02."}, {"id": "R06-INSULIN", "urutan": 7, "kondisi": "Insulin (pena, cartridge, vial) setelah pemakaian pertama.", "hasil": "WAJIB pakai angka brosur per merek. Tanpa brosur: jangan beri angka.", "bud_hari": "dari_brosur", "contoh": "Humulin (Lilly): 28 hari di bawah 30 derajat C.", "sumber": ["LILLY-HUMULIN", "INSULIN-REVIEW-PMC", "COCHRANE-INSULIN"], "tingkat": "KUAT_PRODUK", "mekanisme_awam": "Insulin adalah protein yang mudah rusak oleh panas. Setiap merek punya formula berbeda, jadi batas pakainya juga berbeda, dari sekitar 2 sampai 6 minggu.", "catatan": "Angka 28 hari di artikel Kemenkes hanya patokan umum; jangan dipakai untuk semua merek."}, {"id": "R07-RACIKAN-BERAIR-TANPA-PENGAWET", "urutan": 8, "kondisi": "Racikan berair tanpa pengawet (aw >= 0,60), contoh: sirup racikan, krim/gel racikan tanpa pengawet.", "hasil": "14 hari, simpan di kulkas.", "bud_hari": 14, "penyimpanan_wajib": "kulkas", "sumber": ["USP-795-2023"], "tingkat": "KUAT_REGULATOR", "mekanisme_awam": "Racikan yang mengandung air tanpa pengawet adalah tempat yang nyaman untuk kuman tumbuh, dan air juga mempercepat penguraian obat. Kulkas memperlambat kedua proses itu.", "catatan": "Berbeda dengan artikel Kemenkes (7 hari). Lihat konflik K03."}, {"id": "R08-RACIKAN-BERAIR-BERPENGAWET", "urutan": 9, "kondisi": "Racikan berair berpengawet (aw >= 0,60).", "hasil": "35 hari.", "bud_hari": 35, "sumber": ["USP-795-2023", "KEMENKES-2024A", "KEMENKES-2024B"], "tingkat": "KUAT_REGULATOR", "mekanisme_awam": "Pengawet memperlambat pertumbuhan kuman, sehingga racikan berair yang diberi pengawet bisa bertahan lebih lama daripada yang tanpa pengawet.", "catatan": "Status pengawet ditentukan apoteker peracik dari komposisi."}, {"id": "R09-RACIKAN-CAIR-TIDAK-BERAIR", "urutan": 10, "kondisi": "Racikan cair oral tidak berair (aw \u003c 0,60), contoh basis minyak atau glikol.", "hasil": "90 hari.", "bud_hari": 90, "sumber": ["USP-795-2023", "KEMENKES-2024A", "KEMENKES-2024B"], "tingkat": "KUAT_REGULATOR", "mekanisme_awam": "Tanpa air bebas, kuman sulit tumbuh dan obat lebih lambat terurai.", "catatan": null}, {"id": "R10-RACIKAN-PADAT", "urutan": 11, "kondisi": "Racikan padat atau tidak berair lain (puyer, kapsul racikan, salep basis minyak, supositoria).", "hasil": "180 hari, dan tidak melewati ED bahan yang paling awal.", "bud_hari": 180, "sumber": ["USP-795-2023", "KEMENKES-2024B"], "tingkat": "KUAT_REGULATOR", "mekanisme_awam": "Sediaan kering paling tahan lama karena hampir tidak ada air untuk kuman dan reaksi kimia. Tetapi setelah obat asli digerus dan dikemas ulang, perlindungan pabriknya hilang, jadi tetap diberi batas.", "catatan": "Simpan terlindung dari lembap."}, {"id": "R11-TIDAK-ADA-DATA", "urutan": 12, "kondisi": "Obat pabrik nonsteril (sirup, krim, tablet) tanpa data brosur, atau kategori tidak dikenali.", "hasil": "Jangan tampilkan angka. Tampilkan: 'Data batas pakai tidak tersedia. Tanyakan apoteker.'", "bud_hari": null, "sumber": ["EMA-INUSE", "EDA-INUSE-FAQ"], "tingkat": "TIDAK_TERSEDIA", "mekanisme_awam": "Batas pakai setelah dibuka seharusnya berasal dari pengujian pabrik untuk produk itu. Tanpa data itu, aplikasi tidak menebak supaya tidak memberi rasa aman yang palsu.", "catatan": "Jangan pakai tabel USP \u003c795> di sini; USP \u003c795> khusus racikan."}, {"id": "R12-BATAS-ED", "urutan": 99, "kondisi": "Berlaku untuk semua hasil yang memberi angka.", "hasil": "Tanggal batas = yang paling awal antara (tanggal buka + BUD) dan ED.", "bud_hari": null, "sumber": ["USP-795-2023"], "tingkat": "KUAT_REGULATOR", "mekanisme_awam": "Batas pakai setelah dibuka tidak pernah boleh lebih lama dari tanggal kedaluwarsa pabrik.", "catatan": "Prinsip umum; di USP \u003c795> dinyatakan untuk racikan (tidak melewati kedaluwarsa bahan paling awal)."}, {"id": "RX-ATURAN-SATU-TAHUN", "urutan": null, "status": "tidak_dipakai", "kondisi": "Aturan 'padat/semipadat pabrik tanpa info: ikuti ED jika kurang dari 1 tahun, selebihnya 1 tahun'.", "hasil": "TIDAK DIPAKAI aplikasi.", "bud_hari": null, "sumber": ["KEMENKES-2024B"], "tingkat": "TIDAK_TERSEDIA", "mekanisme_awam": null, "catatan": "Teks sumber rusak sehingga batasnya tidak jelas, dan asal aturannya kemungkinan dari praktik pengemasan ulang (belum terverifikasi). Dicantumkan agar keputusan tidak memakainya transparan."}], "konflik": [{"id": "K01", "topik": "Tetes mata minidosis / dosis tunggal", "versi_a": "Artikel Kemenkes 2024: 3 hari.", "versi_b": "EMA 1998: produk steril tanpa pengawet segera dipakai; injeksi/infus normalnya tidak lebih dari 24 jam pada 2-8 derajat C. Studi 2024 hanya mendukung pemakaian berulang dalam 24 jam.", "keputusan_aplikasi": "Pakai brosur; tanpa brosur pakai maksimal 24 jam (1 hari).", "alasan": "Sumber regulator lebih kuat dan lebih konservatif."}, {"id": "K02", "topik": "Sirup kering antibiotik setelah dilarutkan", "versi_a": "Artikel Kemenkes 2024: 7 hari (berbasis kategori berair tanpa pengawet).", "versi_b": "Label produk (contoh amoksisilin AS): 14 hari; leaflet NHS: biasanya 7 atau 14 hari tergantung produk.", "keputusan_aplikasi": "Wajib angka brosur produk. Tanpa brosur: tidak ada angka, tanyakan apoteker.", "alasan": "Sirup kering adalah obat pabrik dengan data stabilitas sendiri; aturan kategori racikan tidak tepat untuknya."}, {"id": "K03", "topik": "Racikan berair tanpa pengawet", "versi_a": "Artikel Kemenkes 2024: 7 hari.", "versi_b": "USP \u003c795> 2023: 14 hari di kulkas.", "keputusan_aplikasi": "Tampilkan saran 14 hari (USP) dengan wajib kulkas; apoteker peracik boleh menetapkan lebih pendek (misal 7 hari) dengan alasan.", "alasan": "USP adalah sumber primer yang dirujuk artikel Kemenkes. Angka 7 hari tetap aman (lebih konservatif), jadi apoteker boleh memilihnya."}, {"id": "K04", "topik": "Racikan semipadat (krim, gel, salep, pasta)", "versi_a": "Artikel Kemenkes 2024: 30 hari untuk semua racikan semipadat.", "versi_b": "USP \u003c795> 2023: dibagi menurut kadar air. Krim/gel berair: 14 hari (tanpa pengawet) atau 35 hari (berpengawet). Salep basis minyak (tidak berair): 180 hari. Angka 30 hari berasal dari USP versi lama.", "keputusan_aplikasi": "Apoteker memilih subkategori berair/tidak berair; aplikasi memakai angka USP 2023 sesuai subkategori.", "alasan": "Versi USP terbaru membedakan risiko berdasarkan air, bukan bentuk fisik."}]}</script>
+<script type="application/json" id="dataProduk">[{"kode": "C01", "nama": "Amoksisilin sirup kering 125 mg/5 mL", "contoh": true, "bentuk": "Serbuk untuk suspensi oral", "grup": "cair", "kategori": "rekonstitusi", "antibiotik": true, "bud_brosur": 14, "sumber_produk": "LABEL-AMOX-US", "simpan": "Kulkas lebih disarankan, suhu ruang boleh (sesuai label contoh)."}, {"kode": "C02", "nama": "Tetes mata multidosis", "contoh": true, "bentuk": "Tetes mata", "grup": "mata", "kategori": "steril_multidosis", "antibiotik": false}, {"kode": "C03", "nama": "Tetes mata minidosis", "contoh": true, "bentuk": "Tetes mata dosis tunggal", "grup": "mata", "kategori": "steril_dosis_tunggal", "antibiotik": false}, {"kode": "C04", "nama": "Pena insulin manusia", "contoh": true, "bentuk": "Injeksi pena", "grup": "insulin", "kategori": "insulin", "antibiotik": false, "bud_brosur": 28, "sumber_produk": "LILLY-HUMULIN", "simpan": "Setelah mulai dipakai: suhu ruang di bawah 30 °C, jangan di kulkas."}, {"kode": "C05", "nama": "Puyer racikan", "contoh": true, "bentuk": "Serbuk racikan", "grup": "padat", "kategori": "racikan", "sub": "padat_tidak_berair", "antibiotik": false, "simpan": "Tempat kering, tertutup rapat, terlindung lembap."}, {"kode": "C06", "nama": "Sirup parasetamol pabrik", "contoh": true, "bentuk": "Sirup", "grup": "cair", "kategori": "nonsteril_pabrik", "antibiotik": false}, {"kode": "C07", "nama": "Krim racikan berair tanpa pengawet", "contoh": true, "bentuk": "Krim racikan", "grup": "semipadat", "kategori": "racikan", "sub": "berair_tanpa_pengawet", "antibiotik": false, "simpan": "Wajib di kulkas (2–8 °C)."}, {"kode": "G1", "nama": "Umum: tetes mata, salep mata, atau tetes telinga (botol multidosis)", "umum": true, "bentuk": "Sediaan steril multidosis", "grup": "mata", "kategori": "steril_multidosis", "antibiotik": false}, {"kode": "G2", "nama": "Umum: tetes mata dosis tunggal / minidosis", "umum": true, "bentuk": "Sediaan steril dosis tunggal", "grup": "mata", "kategori": "steril_dosis_tunggal", "antibiotik": false}, {"kode": "G3", "nama": "Umum: racikan puyer atau kapsul", "umum": true, "bentuk": "Racikan padat", "grup": "padat", "kategori": "racikan", "sub": "padat_tidak_berair", "antibiotik": false}, {"kode": "G4", "nama": "Umum: racikan cair atau krim berair tanpa pengawet", "umum": true, "bentuk": "Racikan berair", "grup": "cair", "kategori": "racikan", "sub": "berair_tanpa_pengawet", "antibiotik": false, "simpan": "Wajib di kulkas (2–8 °C)."}, {"kode": "G5", "nama": "Umum: racikan cair atau krim berair berpengawet", "umum": true, "bentuk": "Racikan berair", "grup": "cair", "kategori": "racikan", "sub": "berair_berpengawet", "antibiotik": false}, {"kode": "G6", "nama": "Umum: sirup kering antibiotik", "umum": true, "bentuk": "Serbuk untuk suspensi oral", "grup": "cair", "kategori": "rekonstitusi", "antibiotik": true}, {"kode": "G7", "nama": "Umum: obat pabrik lain (sirup, krim, tablet)", "umum": true, "bentuk": "Obat pabrik", "grup": "cair", "kategori": "nonsteril_pabrik", "antibiotik": false}, {"kode": "G8", "nama": "Umum: insulin (pena atau vial)", "umum": true, "bentuk": "Insulin", "grup": "insulin", "kategori": "insulin", "antibiotik": false, "simpan": "Ikuti brosur merek: umumnya suhu ruang di bawah 25–30 °C setelah mulai dipakai."}]</script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Mesin BUD OBATKU. Dipakai halaman dan uji Node.
+// Semua tanggal berupa teks 'YYYY-MM-DD' (tanggal lokal, tanpa jam).
+const TA = (() => {
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const fmt = dt => [dt.getFullYear(), String(dt.getMonth() + 1).padStart(2, '0'), String(dt.getDate()).padStart(2, '0')].join('-');
+  const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return fmt(d); };
+  const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5); // b - a, dalam hari
+  const today = () => fmt(new Date());
+
+  const SUB = {
+    berair_tanpa_pengawet: 'R07-RACIKAN-BERAIR-TANPA-PENGAWET',
+    berair_berpengawet: 'R08-RACIKAN-BERAIR-BERPENGAWET',
+    cair_tidak_berair: 'R09-RACIKAN-CAIR-TIDAK-BERAIR',
+    padat_tidak_berair: 'R10-RACIKAN-PADAT'
+  };
+
+  // item: {buka, ed?, selesai?, rusak?, budApoteker?, alasan?}
+  // prod: entri produk.json; rules: array aturan dari sumber JSON
+  function hitung(item, prod, rules, hari = today()) {
+    const R = id => rules.find(r => r.id === id);
+    const out = { stop: null, aturan: null, budHari: null, batas: null, ikutED: false, sisa: null, status: 'abu', peringatanTerapi: null };
+
+    if (item.rusak) { out.stop = 'rusak'; out.aturan = R('R00-TANDA-RUSAK'); out.status = 'merah'; return out; }
+
+    if (prod.antibiotik && item.selesai) {
+      out.peringatanTerapi = item.selesai;
+      if (diff(item.selesai, hari) >= 0) { out.stop = 'terapi'; out.aturan = R('R01-ANTIBIOTIK-SELESAI'); out.status = 'merah'; return out; }
+    }
+
+    let n = null, rule;
+    if (item.budApoteker) { n = Number(item.budApoteker); rule = R('R02-BROSUR-PRIORITAS'); out.apoteker = true; }
+    else if (item.budBrosur) { n = Number(item.budBrosur); rule = R('R02-BROSUR-PRIORITAS'); out.pengguna = true; }
+    else if (prod.bud_brosur) { n = prod.bud_brosur; rule = R('R02-BROSUR-PRIORITAS'); }
+    else if (prod.kategori === 'racikan') { rule = R(SUB[prod.sub]); n = rule && typeof rule.bud_hari === 'number' ? rule.bud_hari : null; }
+    else if (prod.kategori === 'steril_multidosis') { rule = R('R03-STERIL-MULTIDOSIS'); n = 28; }
+    else if (prod.kategori === 'steril_dosis_tunggal') { rule = R('R04-STERIL-DOSIS-TUNGGAL'); n = 1; }
+    else if (prod.kategori === 'rekonstitusi') { rule = R('R05-REKONSTITUSI'); }
+    else if (prod.kategori === 'insulin') { rule = R('R06-INSULIN'); }
+    else { rule = R('R11-TIDAK-ADA-DATA'); }
+    out.aturan = rule;
+
+    if (n == null) { out.status = 'abu'; return out; }
+    out.budHari = n;
+    let batas = add(item.buka, n);
+    if (item.ed && diff(item.ed, batas) > 0) { batas = item.ed; out.ikutED = true; }
+    out.batas = batas;
+    out.sisa = diff(hari, batas);
+    out.status = out.sisa <= 0 ? 'merah' : out.sisa <= 3 ? 'kuning' : 'hijau';
+    return out;
+  }
+
+  // Daftar pengingat: H-3, hari batas habis, dan akhir terapi. Tanggal yang sudah lewat dilewati.
+  function jadwal(nama, batas, selesai) {
+    const ev = [];
+    const one = (kunci, tgl, judul, isi) => { if (diff(today(), tgl) >= 0) ev.push({ kunci, tgl, judul, isi }); };
+    if (batas) {
+      one('h3', add(batas, -3), nama + ' tinggal 3 hari lagi', 'Siapkan pengganti jika masih dibutuhkan. Dari aplikasi OBATKU.');
+      one('habis', batas, 'Batas pakai ' + nama + ' habis hari ini', 'Hentikan penggunaan dan buang ke drop box ABSO di apotek. Dari aplikasi OBATKU.');
+    }
+    if (selesai) one('terapi', selesai, 'Terapi ' + nama + ' selesai', 'Jangan simpan sisa antibiotik. Bawa ke drop box ABSO di apotek. Dari aplikasi OBATKU.');
+    return ev;
+  }
+
+  // Tautan "Tambahkan ke Google Calendar": acara pukul 08.00-08.15 waktu setempat.
+  function gcal(ev, zona) {
+    const d = ev.tgl.replace(/-/g, '');
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: ev.judul, dates: d + 'T080000/' + d + 'T081500', details: ev.isi });
+    if (zona) q.set('ctz', zona);
+    return 'https://calendar.google.com/calendar/render?' + q.toString();
+  }
+
+  // Android: perintah langsung ke aplikasi kalender di ponsel (Google Calendar, Samsung Calendar, dll.).
+  // Kalau ponsel tidak punya aplikasi kalender, Chrome membuka tautan Google Calendar sebagai cadangan.
+  function intentAndroid(ev, cadangan) {
+    const t = parse(ev.tgl);
+    const mulai = new Date(t.getFullYear(), t.getMonth(), t.getDate(), 8, 0).getTime();
+    const k = encodeURIComponent;
+    return 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/event;' +
+      'S.title=' + k(ev.judul) + ';S.description=' + k(ev.isi) + ';l.beginTime=' + mulai + ';l.endTime=' + (mulai + 15 * 60000) + ';' +
+      (cadangan ? 'S.browser_fallback_url=' + k(cadangan) + ';' : '') + 'end';
+  }
+
+  // Isi file kalender .ics untuk aplikasi kalender lain.
+  function ics(nama, batas, selesai) {
+    const d = s => s.replace(/-/g, '');
+    const id = Math.random().toString(36).slice(2);
+    const ev = jadwal(nama, batas, selesai).map(x => ['BEGIN:VEVENT', 'UID:' + id + x.kunci + '@obatku', 'DTSTAMP:' + d(today()) + 'T000000Z', 'DTSTART;VALUE=DATE:' + d(x.tgl), 'DTEND;VALUE=DATE:' + d(add(x.tgl, 1)), 'SUMMARY:' + x.judul, 'DESCRIPTION:' + x.isi, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + x.judul, 'TRIGGER:PT8H', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+    const lipat = baris => { const out = []; let cur = ''; for (const ch of baris) { const n = unescape(encodeURIComponent(cur + ch)).length; if (n > (out.length ? 74 : 75)) { out.push(cur); cur = ch; } else cur += ch; } out.push(cur); return out.join('\r\n '); };
+    const isi = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//OBATKU//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...ev, 'END:VCALENDAR'].join('\r\n');
+    return isi.split('\r\n').map(lipat).join('\r\n') + '\r\n';
+  }
+
+  return { parse, fmt, add, diff, today, hitung, ics, jadwal, gcal, intentAndroid };
+})();
+if (typeof module !== 'undefined') module.exports = TA;
+
+</script>
+<script>
+// Klasifikasi kategori obat dari teks hasil OCR kemasan. Aturan kata kunci, tanpa AI.
+// Mengenali BENTUK SEDIAAN (terbatas jumlahnya), bukan merek. Hasil hanya USULAN; pengguna wajib mengonfirmasi.
+const KLAS = (() => {
+  const ANTIBIOTIK = ['amoxicillin', 'amoksisilin', 'amoxycillin', 'clavulan', 'klavulan', 'ampicillin', 'ampisilin', 'cefadroxil', 'sefadroksil', 'cefixime', 'sefiksim', 'cefaclor', 'sefaklor', 'cefuroxime', 'sefuroksim', 'cephalexin', 'sefaleksin', 'cefdinir', 'cefpodoxime', 'azithromycin', 'azitromisin', 'erythromycin', 'eritromisin', 'clarithromycin', 'klaritromisin', 'cotrimoxazole', 'kotrimoksazol', 'sulfamethoxazole', 'sulfametoksazol', 'trimethoprim', 'thiamphenicol', 'tiamfenikol', 'chloramphenicol', 'kloramfenikol', 'metronidazole', 'metronidazol', 'nystatin'];
+  // Urutan penting: aturan pertama yang cocok dipakai.
+  const ATURAN = [
+    { kode: 'G8', alasan: 'insulin', kata: ['insulin', 'kwikpen', 'flexpen', 'solostar', 'penfill', 'flextouch', 'iu/ml', 'ui/ml', 'unit/ml'] },
+    { kode: 'G2', alasan: 'tetes mata dosis tunggal', semua: [['tetes mata', 'eye drop', 'eye drops', 'ophthalmic', 'oftalmik', 'guttae ophth', 'mata'], ['minidose', 'minidosis', 'mini dose', 'single dose', 'single-dose', 'dosis tunggal', 'unit dose', 'monodose', 'sekali pakai', 'minims']] },
+    { kode: 'G1', alasan: 'sediaan mata atau telinga', kata: ['tetes mata', 'eye drop', 'eye drops', 'eyedrop', 'eye drps', 'ophthalmic', 'opthalmic', 'oftalmik', 'salep mata', 'eye ointment', 'gel mata', 'eye gel', 'tetes telinga', 'ear drop', 'ear drops', 'otic', 'otik', 'auricular', 'guttae'] },
+    { kode: 'G6', alasan: 'sirup kering (dilarutkan)', kata: ['sirup kering', 'sirop kering', 'dry syrup', 'drysyrup', 'dry syr', 'dry sirup', 'for oral suspension', 'powder for suspension', 'powder for oral', 'granules for oral', 'granul untuk suspensi', 'serbuk untuk suspensi', 'serbuk untuk sirup', 'untuk suspensi', 'dilarutkan', 'larutkan dengan air', 'tambahkan air', 'add water', 'reconstitut', 'rekonstitusi', 'direkonstitusi', 'setelah dilarutkan'] },
+    { kode: 'G3', alasan: 'racikan puyer', kata: ['puyer', 'pulveres', 'pulv.', 'racikan'] },
+    { kode: 'G7', alasan: 'sediaan cair minum', kata: ['sirup', 'syrup', 'sirop', 'syr.', 'suspensi', 'suspension', 'susp.', 'oral drops', 'tetes oral', 'drops', 'larutan oral', 'oral solution', 'emulsi', 'emulsion', 'eliksir', 'elixir', 'mg/5 ml', 'mg/5ml', 'mg/ml'] },
+    { kode: 'G7', alasan: 'krim, salep, atau gel', kata: ['krim', 'cream', 'salep', 'ointment', 'gel', 'lotion', 'losion', 'pasta', 'unguentum', 'obat luar'] },
+    { kode: 'G7', alasan: 'tablet atau kapsul', kata: ['tablet', 'tablets', 'tab.', 'kaplet', 'caplet', 'kapsul', 'capsule', 'capsules', 'caps.', 'film coated', 'salut selaput', 'salut gula', 'effervescent', 'dispersible', 'tablet kunyah', 'chewable', 'tablet hisap', 'lozenge'] },
+    { kode: 'G7', alasan: 'injeksi atau bentuk lain', kata: ['injeksi', 'injection', 'vial', 'ampul', 'ampoule', 'suppositoria', 'suppository', 'inhaler', 'nasal spray', 'semprot hidung'] }
+  ];
+
+  // OCR sering menukar huruf dan angka di dalam kata (s1rup, 0intment). Kembalikan hanya di token yang hurufnya dominan.
+  const PETA = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '6': 'g', '8': 'b', '|': 'l', '!': 'i' };
+  const bersih = t => (t || '').toLowerCase().replace(/[^a-z0-9.%/\- \n|!]/g, ' ').replace(/[ \t]+/g, ' ');
+  const huruf = w => { const a = (w.match(/[a-z]/g) || []).length; return a >= 3 && a >= w.length * 0.6 ? w.replace(/[0134568|!]/g, c => PETA[c]) : w; };
+  const norm = t => bersih(t).split('\n').map(l => l.split(' ').map(huruf).join(' ')).join('\n');
+
+  function jarak(a, b) { // Levenshtein, berhenti cepat
+    if (Math.abs(a.length - b.length) > 2) return 9;
+    const m = a.length, n = b.length; let p = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+    return p[n];
+  }
+  const toleransi = k => k.length >= 8 ? 2 : k.length >= 5 ? 1 : 0;
+  function cocok(t, kata, tok) {
+    if (kata.replace(/[ .]/g, '').length <= 5) { const re = new RegExp('(^|[^a-z])' + kata.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '([^a-z]|$)'); return re.test(t); }
+    if (t.includes(kata)) return true;
+    const tol = toleransi(kata.replace(/[ .]/g, '')); if (!tol) return false;
+    const kk = kata.split(' ');
+    for (let i = 0; i + kk.length <= tok.length; i++) {
+      const g = tok.slice(i, i + kk.length).join(' ');
+      if (jarak(g, kata) <= tol) return true;
+    }
+    return false;
+  }
+
+  function tebakNama(raw) {
+    const baris = (raw || '').split(/\n/).map(s => s.replace(/[^A-Za-z0-9 .\-/%]/g, '').trim()).filter(s => /[A-Za-z]{3,}/.test(s));
+    const umum = /^(tetes|eye|sirup|syrup|dry|powder|tablet|kapsul|krim|salep|gel|obat|untuk|for|steril|sterile|mata|komposisi|each|tiap|netto|isi|reg|no|exp|batch)\b/i;
+    const cand = baris.filter(s => !umum.test(s) && s.length <= 40);
+    return (cand[0] || baris[0] || '').slice(0, 40);
+  }
+
+  function klasifikasi(raw) {
+    const t = norm(raw);
+    const tok = t.split(/\s+/).filter(Boolean);
+    const antib = ANTIBIOTIK.filter(k => cocok(t, k, tok));
+    for (const a of ATURAN) {
+      let hit = [];
+      if (a.semua) { const g = a.semua.map(grup => grup.find(k => cocok(t, k, tok))); if (g.every(Boolean)) hit = g; }
+      else hit = a.kata.filter(k => cocok(t, k, tok));
+      if (hit.length) {
+        // Antibiotik dalam bentuk cair (mg/5 mL) tanpa kata "kering": di Indonesia umumnya sirup kering. Usulkan G6, keyakinan rendah.
+        if (a.kode === 'G7' && a.alasan === 'sediaan cair minum' && antib.length)
+          return { kode: 'G6', alasan: 'antibiotik cair, kemungkinan sirup kering', kata: hit.slice(0, 3), antibiotik: antib, nama: tebakNama(raw), yakin: 'rendah' };
+        return { kode: a.kode, alasan: a.alasan, kata: hit.slice(0, 3), antibiotik: antib, nama: tebakNama(raw), yakin: a.kode === 'G7' ? 'rendah' : 'sedang' };
+      }
+    }
+    return { kode: null, alasan: 'tidak ada kata kunci bentuk sediaan', kata: [], antibiotik: antib, nama: tebakNama(raw), yakin: 'tidak ada' };
+  }
+  return { klasifikasi, norm, tebakNama, jarak };
+})();
+if (typeof module !== 'undefined') module.exports = KLAS;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const tgl = s => { if (!s) return '-'; const d = TA.parse(s); return d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); };
+const KEY = 'ta.items.v1';
+let S = null, P = [], items = [], pilih = null, pending = null;
+
+const TINGKAT = { KUAT_PRODUK: 'Bukti kuat · produk', KUAT_REGULATOR: 'Bukti kuat · regulator', SEDANG_ATURAN_UMUM: 'Bukti sedang · aturan umum', PENDUKUNG: 'Pendukung', KONTEKS: 'Konteks', TIDAK_TERSEDIA: 'Data tidak tersedia' };
+const RUSAK = {
+  cair: ['Warna berubah', 'Bau berubah atau asam', 'Ada jamur atau bintik', 'Menggumpal atau tidak tercampur saat dikocok', 'Wadah bocor atau retak'],
+  mata: ['Cairan keruh atau berubah warna', 'Ada partikel atau serat', 'Ujung penetes kotor atau pernah tersentuh mata/jari', 'Wadah bocor'],
+  semipadat: ['Memisah atau berair', 'Bau atau warna berubah', 'Mengeras, mencair, atau berbutir', 'Ada jamur'],
+  padat: ['Lembek, lembap, atau lengket', 'Retak, hancur, atau menggumpal', 'Warna berubah atau berbintik', 'Bau berubah'],
+  insulin: ['Insulin bening menjadi keruh, atau ada gumpalan/kristal', 'Pernah membeku', 'Pernah terkena panas tinggi atau sinar matahari langsung', 'Warna berubah']
+};
+const KONFLIK = { 'R04-STERIL-DOSIS-TUNGGAL': ['K01'], 'R05-REKONSTITUSI': ['K02'], 'R07-RACIKAN-BERAIR-TANPA-PENGAWET': ['K03', 'K04'], 'R08-RACIKAN-BERAIR-BERPENGAWET': ['K04'] };
+
+const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
+const prod = k => P.find(p => p.kode === k);
+const src = id => S.sumber.find(s => s.id === id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function seed() {
+  const t = TA.today();
+  return [
+    { id: uid(), kode: 'C01', buka: TA.add(t, -3), selesai: TA.add(t, 4), verif: true, apotek: 'Apotek Contoh', kontak: '0812-0000-5555', dosis: '5', contoh: true },
+    { id: uid(), kode: 'C02', buka: TA.add(t, -26), contoh: true },
+    { id: uid(), kode: 'C05', buka: TA.add(t, -20), ed: TA.add(t, 300), verif: true, apotek: 'Apotek Contoh', kontak: '0812-0000-5555', contoh: true },
+    { id: uid(), kode: 'C06', buka: TA.add(t, -10), contoh: true }
+  ];
+}
+
+const VIEWS = ['mulai', 'home', 'obat', 'tambah', 'apoteker', 'belajar', 'buang', 'sumber'];
+const ROLEK = 'ta.role';
+let role = null;
+try { role = localStorage.getItem(ROLEK); } catch (e) {}
+function show(v, act) {
+  VIEWS.forEach(x => $('v-' + x).classList.toggle('hide', x !== v));
+  document.querySelectorAll('#nav button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  $('nav').classList.toggle('hide', v === 'mulai');
+  $('banner').classList.add('hide');
+  const hint = { cek: 'Pilih obat, lalu ketuk "Cek tanda rusak".', ingat: 'Pilih obat, lalu ketuk "Pasang pengingat kalender".' }[act];
+  $('obatHint').classList.toggle('hide', !hint); $('obatHint').textContent = hint || '';
+  if (v === 'home' || v === 'obat') render();
+  $('scr').scrollTop = 0;
+  if (act === 'pindai') setTimeout(() => $('fotoQR').focus(), 50);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-v],[data-go]'); if (!b) return;
+  show(b.dataset.v || b.dataset.go, b.dataset.act);
+});
+document.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => { role = b.dataset.role; try { localStorage.setItem(ROLEK, role); } catch (e) {} show(role === 'apoteker' ? 'apoteker' : 'home'); }));
+$('gantiPeran').addEventListener('click', () => show('mulai'));
+
+function statusTeks(r) {
+  if (r.stop === 'rusak') return ['Hentikan sekarang', 'Ada tanda obat rusak'];
+  if (r.stop === 'terapi') return ['Terapi selesai', 'Buang sisanya, jangan disimpan'];
+  if (!r.batas) return ['Tanyakan apoteker', 'Data batas pakai tidak tersedia'];
+  if (r.sisa < 0) return ['Lewat batas', 'Sejak ' + tgl(r.batas)];
+  if (r.sisa === 0) return ['Habis hari ini', 'Hentikan penggunaan'];
+  return [r.sisa + ' hari lagi', 'Aman sampai ' + tgl(r.batas)];
+}
+
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function hasil(it) { const p = prod(it.kode); return p ? { it, p, r: TA.hitung(it, p, S.aturan) } : null; }
+const URUT = { merah: 0, kuning: 1, hijau: 2, abu: 3 };
+function urut(a, b) { return URUT[a.r.status] - URUT[b.r.status] || (a.r.sisa ?? 9999) - (b.r.sisa ?? 9999); }
+function kartu({ it, p, r }) {
+  const [a, b] = statusTeks(r);
+  const pct = r.budHari && r.sisa != null ? Math.max(0, Math.min(100, Math.round(r.sisa / r.budHari * 100))) : (r.status === 'merah' ? 100 : 0);
+  const inti = r.stop || (r.sisa != null && r.sisa <= 0) ? '<b>!</b><small>stop</small>' : r.sisa != null ? '<b>' + r.sisa + '</b><small>hari</small>' : '<b>?</b><small>tanya</small>';
+  return '<button class="med" data-id="' + esc(it.id) + '"><span class="ring ' + r.status + '" style="--p:' + pct + '"><span>' + inti + '</span></span><span><span class="nm">' + esc(it.nama || p.nama) + '</span>' + (it.nama ? '<span class="ln small">' + esc(p.nama.replace(/^Umum: /, '')) + '</span>' : '') +
+    '<span class="ln st-' + r.status + '"><b>' + esc(a) + '</b></span><span class="ln small">' + esc(b) + '</span>' +
+    '<span class="chips">' + (it.verif ? '<span class="chip">✓ Apoteker</span>' : '<span class="chip w">Perkiraan</span>') + (it.contoh ? '<span class="chip w">contoh</span>' : '') + '</span></span></button>';
+}
+function render() {
+  if (!S) return;
+  const H = items.map(hasil).filter(Boolean).sort(urut);
+  const kosong = '<div class="empty"><p style="margin:0 0 6px"><b>Belum ada obat.</b></p><p class="small" style="margin:0">Ketuk + untuk menambahkan obat yang baru dibuka.</p></div>';
+  $('list').innerHTML = H.length ? H.map(kartu).join('') : kosong;
+  $('homeList').innerHTML = H.length ? H.slice(0, 3).map(kartu).join('') : kosong;
+  document.querySelectorAll('.med').forEach(c => c.addEventListener('click', () => detail(c.dataset.id)));
+  const n = s => H.filter(h => h.r.status === s).length;
+  const d = new Date();
+  $('halo').textContent = role === 'apoteker' ? 'Halo, Apoteker' : 'Halo, Keluarga Sehat';
+  $('hiTgl').textContent = HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BLN[d.getMonth()] + ' ' + d.getFullYear();
+  $('hiSum').textContent = H.length ? H.length + ' obat dibuka · ' + n('kuning') + ' segera habis · ' + n('merah') + ' harus dihentikan' : 'Belum ada obat yang dicatat';
+  $('jadwal').innerHTML = H.slice(0, 3).map(h => { const [a, b] = statusTeks(h.r); return '<li><i class="' + h.r.status + '"></i><div><b>' + esc(h.p.nama) + '</b><br><span>' + esc(a) + ' · ' + esc(b) + '</span></div></li>'; }).join('') || '<li><i class="abu"></i><div>Tambahkan obat untuk melihat jadwal batas pakai.</div></li>';
+  const fb = $('feat'); if (role === 'apoteker') fb.prepend($('fApoteker')); else fb.prepend($('fBelajar'));
+  const m = n('merah');
+  $('banner').classList.toggle('hide', !m || $('v-obat').classList.contains('hide'));
+  $('banner').textContent = m ? m + ' obat sudah lewat batas pakai atau harus dihentikan. Ketuk kartunya untuk langkah selanjutnya.' : '';
+  if (m && !$('v-obat').classList.contains('hide')) $('v-obat').querySelector('.pad').prepend($('banner'));
+  $('contohNote').classList.toggle('hide', !items.some(i => i.contoh));
+}
+$('hapusContoh').addEventListener('click', () => { items = items.filter(i => !i.contoh); save(); render(); });
+
+function sumberAturan(r, p, it) {
+  let ids = [...(r.aturan?.sumber || [])];
+  if (r.aturan?.id === 'R02-BROSUR-PRIORITAS' && p.sumber_produk && !it.budApoteker) ids = [p.sumber_produk, ...ids];
+  return ids.map(src).filter(Boolean);
+}
+
+function detail(id) {
+  const it = items.find(i => i.id === id); if (!it) return;
+  const p = prod(it.kode); const r = TA.hitung(it, p, S.aturan); const [a, b] = statusTeks(r);
+  const ss = sumberAturan(r, p, it); const utama = ss[0];
+  const tk = it.budApoteker || it.budBrosur ? 'KUAT_PRODUK' : (r.aturan?.tingkat || 'TIDAK_TERSEDIA');
+  const dasar = it.budApoteker ? 'Ditetapkan apoteker' + (it.apotek ? ' ' + esc(it.apotek) : '') + ': ' + esc(it.alasan || '') :
+    (p.pengguna && p.bud_brosur) ? 'Angka dari ' + esc((p.sumberIsi || 'brosur').toLowerCase()) + ', dimasukkan pengguna saat menambahkan obat: ' + esc(p.bud_brosur) + ' hari setelah dibuka. Belum diverifikasi apoteker.' :
+    it.budBrosur ? 'Angka dari brosur produk, diisi sendiri oleh pengguna: ' + esc(it.budBrosur) + ' hari setelah dibuka. Belum diverifikasi apoteker.' :
+    utama ? esc(utama.ringkasan_awam) : esc(r.aturan?.hasil || 'Belum ada sumber yang dicek untuk aturan ini.');
+  const grup = RUSAK[p.grup] || RUSAK.cair;
+  $('sheet').innerHTML =
+    '<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2 id="dNama" style="font-size:23px">' + esc(it.nama || p.nama) + '</h2><button id="tutup" aria-label="Tutup">Tutup</button></div>' +
+    '<p class="small" style="margin:0">' + (it.nama ? esc(p.nama.replace(/^Umum: /, '')) + ' · ' : '') + esc(p.bentuk) + (p.contoh ? ' · data contoh' : '') + (p.umum ? ' · kategori umum' : '') + (p.pengguna ? ' · ditambahkan pengguna' : '') + '</p>' +
+    '<p style="margin:8px 0">' + (it.verif ? '<span class="tag">✓ Diverifikasi apoteker · ' + esc(it.apotek || '') + '</span>' : '<span class="tag">⚠ Perkiraan, belum diverifikasi apoteker</span>') + '</p>' +
+    '<div class="box"><span class="bigs st-' + r.status + '">' + esc(a) + '</span><p style="margin:6px 0 0">' + esc(b) + '</p>' +
+    '<p class="small" style="margin:6px 0 0">Dibuka ' + tgl(it.buka) + (r.budHari ? ' · batas ' + r.budHari + ' hari' : '') + (it.ed ? ' · kedaluwarsa ' + tgl(it.ed) : '') + '</p>' +
+    (r.ikutED ? '<p class="small">Batas mengikuti tanggal kedaluwarsa karena lebih awal.</p>' : '') +
+    (r.peringatanTerapi && r.stop !== 'terapi' ? '<p><b>Terapi selesai ' + tgl(r.peringatanTerapi) + '.</b> Setelah itu sisa antibiotik dibuang, walaupun batas pakainya belum habis.</p>' : '') +
+    (r.stop ? '<p><b>Bawa ke drop box ABSO di apotek.</b> Jangan dibuang ke saluran air.</p>' : '') +
+    (p.simpan ? '<p class="small">Penyimpanan: ' + esc(p.simpan) + '</p>' : '') + (it.dosis ? '<p class="small">Dosis sekali minum: ' + esc(it.dosis) + ' mL</p>' : '') + '</div>' +
+    '<div class="box"><span class="tb">' + esc(TINGKAT[tk]) + '</span><p style="margin:8px 0 0"><b>Dasar:</b> ' + dasar + '</p></div>' +
+    '<div class="acts"><button id="bKenapa">Kenapa?</button><button id="bSumber">Lihat sumber</button><button id="bRusak">Cek tanda rusak</button>' +
+    (r.batas || r.peringatanTerapi ? '<button id="bKal">Pasang pengingat di kalender</button>' : '') +
+    (it.kontak ? '<button id="bKontak">Hubungi apotek</button>' : '') + '<button id="bHapus">Hapus</button></div>' +
+    '<div id="dIsi" role="status"></div>';
+  $('ov').classList.remove('hide');
+  $('tutup').focus();
+  const isi = (h, tombol) => {
+    $('sheet').querySelectorAll('.acts button').forEach(b => { b.classList.remove('pri'); b.removeAttribute('aria-pressed'); });
+    if (tombol) { tombol.classList.add('pri'); tombol.setAttribute('aria-pressed', 'true'); }
+    $('dIsi').innerHTML = h;
+    requestAnimationFrame(() => $('dIsi').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+  $('tutup').onclick = tutup;
+  $('bKenapa').onclick = () => {
+    let h = '<div class="box"><h3>Kenapa begitu?</h3><p>' + esc(r.aturan?.mekanisme_awam || 'Batas pakai setelah dibuka seharusnya berasal dari pengujian pabrik. Tanpa data itu, aplikasi tidak menebak.') + '</p>';
+    const kat = { rekonstitusi: 'R05-REKONSTITUSI', insulin: 'R06-INSULIN', steril_multidosis: 'R03-STERIL-MULTIDOSIS' }[p.kategori];
+    const rk = kat && kat !== r.aturan?.id && S.aturan.find(x => x.id === kat);
+    if (rk) h += '<p>' + esc(rk.mekanisme_awam) + '</p>';
+    if (r.ikutED) h += '<p>' + esc(S.aturan.find(x => x.id === 'R12-BATAS-ED').mekanisme_awam) + '</p>';
+    isi(h + '</div>', $('bKenapa'));
+  };
+  $('bSumber').onclick = () => {
+    const extra = (r.aturan?.sumber_pendukung || []).map(src).filter(Boolean);
+    let h = '<div class="box"><h3>Sumber</h3>' + (r.aturan ? '<p class="small">Aturan ' + esc(r.aturan.id) + ': ' + esc(r.aturan.hasil) + '</p>' : '');
+    if (r.aturan?.catatan) h += '<p class="small"><b>Catatan:</b> ' + esc(r.aturan.catatan) + '</p>';
+    if (!ss.length && !extra.length) h += '<p>Belum ada sumber yang dicek untuk aturan ini.</p>';
+    h += ss.concat(extra).map(srcHTML).join('');
+    (KONFLIK[r.aturan?.id] || []).forEach(k => { const c = S.konflik.find(x => x.id === k); if (c) h += konflikHTML(c); });
+    isi(h + '</div>', $('bSumber'));
+  };
+  $('bRusak').onclick = () => {
+    isi('<div class="box"><h3>Ada tanda ini?</h3>' + (it.rusak ? '<p><b>Sudah ditandai rusak.</b></p><button id="rBatal">Batalkan tanda rusak</button>' :
+      '<div class="chk">' + grup.map((g, i) => '<label><input type="checkbox" id="rk' + i + '"> ' + esc(g) + '</label>').join('') + '</div><button class="pri" id="rOk">Simpan</button>') +
+      '<p class="small">Daftar tanda ini berdasarkan prinsip farmasetika umum; sumber resminya belum dicantumkan.</p></div>', $('bRusak'));
+    if (it.rusak) $('rBatal').onclick = () => { it.rusak = false; save(); render(); detail(id); };
+    else $('rOk').onclick = () => { const ya = grup.filter((g, i) => $('rk' + i).checked); if (ya.length) { it.rusak = true; it.rusakApa = ya; save(); render(); detail(id); } else isi('<div class="box"><p>Tidak ada tanda rusak. Tetap periksa setiap kali akan dipakai.</p></div>', $('bRusak')); };
+  };
+  if ($('bKal')) $('bKal').onclick = () => {
+    const nama = (it.nama || p.nama).replace(/[,;\\]/g, ' ');
+    const sel = p.antibiotik ? it.selesai : null;
+    const ev = TA.jadwal(nama, r.batas, sel);
+    if (!ev.length) return isi('<div class="box"><p>Semua tanggal pengingat untuk obat ini sudah lewat, jadi tidak ada yang bisa dipasang. Ikuti status di kartu obat.</p></div>', $('bKal'));
+    let zona = ''; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    const ua = navigator.userAgent || '';
+    const android = /Android/i.test(ua);
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const label = { h3: '3 hari sebelum batas', habis: 'Hari batas habis', terapi: 'Terapi antibiotik selesai' };
+    const tombol = (x, i) => {
+      const web = TA.gcal(x, zona);
+      const href = android ? TA.intentAndroid(x, web) : web;
+      return '<a class="btn gcal' + (android ? ' hp' : '') + '" id="gc' + i + '"' + (android ? '' : ' target="_blank" rel="noopener"') + ' href="' + esc(href) + '">' + label[x.kunci] + ' · ' + tgl(x.tgl) + '</a>';
+    };
+    const tombolIcs = '<button id="bIcs"' + (ios ? ' class="pri"' : '') + '>' + (ios ? 'Pasang semua ke Kalender iPhone' : 'Unduh file kalender (.ics)') + '</button><div id="icsMsg" class="small"></div>';
+    let html;
+    if (android) {
+      html = '<p style="margin-top:0"><b>Pasang ke kalender HP</b><br><span class="small">Ketuk satu per satu. Aplikasi kalender akan terbuka dengan judul dan tanggal yang sudah terisi, lalu tekan <b>Simpan</b>. Pengingat dijadwalkan pukul 08.00.</span></p>' +
+        ev.map(tombol).join('') +
+        '<p class="small" style="margin-bottom:0">Kalau kalender tidak terbuka, Google Calendar versi web akan dibuka sebagai gantinya.</p>';
+    } else if (ios) {
+      html = '<p style="margin-top:0"><b>Pasang ke Kalender iPhone</b><br><span class="small">Satu ketukan memasang semua pengingat sekaligus, lengkap dengan alarm pukul 08.00. Setelah file terbuka, pilih <b>Tambah semua</b>.</span></p>' + tombolIcs +
+        '<p class="small" style="margin:12px 0 4px">Memakai Google Calendar?</p>' + ev.map(tombol).join('');
+    } else {
+      html = '<p style="margin-top:0"><b>Tambahkan ke Google Calendar</b><br><span class="small">Ketuk satu per satu, lalu tekan <b>Simpan</b> di Google Calendar. Pengingat dijadwalkan pukul 08.00.</span></p>' + ev.map(tombol).join('') +
+        '<p class="small" style="margin-bottom:6px">Pakai kalender lain (Apple Calendar, Outlook)?</p>' + tombolIcs;
+    }
+    isi('<div class="box">' + html + '</div>', $('bKal'));
+    ev.forEach((x, i) => $('gc' + i).addEventListener('click', () => { $('gc' + i).classList.add('done'); $('gc' + i).textContent = '✓ ' + label[x.kunci] + ' · ' + tgl(x.tgl); }));
+    if ($('bIcs')) $('bIcs').onclick = async () => {
+      const txt = TA.ics(nama, r.batas, sel);
+      try {
+        await unduh('pengingat-obat.ics', txt);
+        $('icsMsg').textContent = 'File kalender disimpan. Buka filenya agar pengingat masuk ke kalender ponsel.';
+      } catch (e) {
+        $('icsMsg').innerHTML = (e && e.code === 'declined' ? 'Penyimpanan dibatalkan.' : 'Unduhan tidak tersedia di tampilan ini.') + ' <button id="salinIcs">Salin isi kalender</button>';
+        $('salinIcs').onclick = () => navigator.clipboard.writeText(txt).then(() => $('salinIcs').textContent = 'Tersalin', () => $('salinIcs').textContent = 'Gagal menyalin');
+      }
+    };
+  };
+  if ($('bKontak')) $('bKontak').onclick = () => isi('<div class="box"><p><b>' + esc(it.apotek || 'Apotek') + '</b></p><p>Telepon / WhatsApp: ' + esc(it.kontak) + '</p><p class="small">Tanyakan apoteker jika ragu, jika obat tampak rusak, atau sebelum memakai sisa obat.</p></div>', $('bKontak'));
+  $('bHapus').onclick = () => { isi('<div class="box"><p>Hapus obat ini dari daftar?</p><button class="pri" id="yaHapus">Ya, hapus</button></div>', $('bHapus')); $('yaHapus').onclick = () => { items = items.filter(i => i.id !== id); save(); tutup(); render(); }; };
+}
+function tutup() { $('ov').classList.add('hide'); }
+$('ov').addEventListener('click', e => { if (e.target.id === 'ov') tutup(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') tutup(); });
+
+function srcHTML(s) {
+  const url = s.url && /^https:\/\//.test(s.url) ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">Buka dokumen</a>' : '<span class="small">Tautan resmi belum tersedia</span>';
+  return '<div class="src"><h4>' + esc(s.judul) + '</h4><p class="small" style="margin:0">' + esc(s.lembaga) + (s.tahun ? ', ' + s.tahun : '') + (s.kode ? ' · ' + esc(s.kode) : '') + ' · <span class="tb">' + esc(TINGKAT[s.tingkat] || s.tingkat) + '</span></p>' +
+    '<p style="margin:8px 0">' + esc(s.ringkasan_teknis) + '</p><p class="small" style="margin:0">' + url + ' · dicek ' + esc(s.dicek) + '</p>' +
+    (s.perlu_verifikasi ? '<p class="small" style="margin:6px 0 0"><b>Perlu verifikasi:</b> ' + esc(s.perlu_verifikasi) + '</p>' : '') + '</div>';
+}
+function konflikHTML(c) {
+  return '<div class="src"><h4>Konflik: ' + esc(c.topik) + '</h4><p style="margin:4px 0">A: ' + esc(c.versi_a) + '</p><p style="margin:4px 0">B: ' + esc(c.versi_b) + '</p><p style="margin:4px 0"><b>Keputusan aplikasi:</b> ' + esc(c.keputusan_aplikasi) + '</p><p class="small" style="margin:0">' + esc(c.alasan) + '</p></div>';
+}
+
+async function unduh(nama, data) {
+  const dl = await (window.claude?.use?.('downloads') ?? null);
+  if (dl) return dl.save({ filename: nama, data });
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: nama.endsWith('.ics') ? 'text/calendar' : 'application/octet-stream' }));
+  const a = document.createElement('a'); a.href = url; a.download = nama; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return { status: 'saved' };
+}
+
+/* Tambah obat */
+function daftar() {
+  const q = $('cari').value.trim().toLowerCase();
+  const ps = P.filter(p => !q || (p.nama + ' ' + p.bentuk).toLowerCase().includes(q));
+  $('plist').innerHTML = ps.map(p => '<button data-k="' + esc(p.kode) + '" aria-pressed="' + (pilih && pilih.kode === p.kode) + '"><b>' + esc(p.nama) + '</b>' + (p.contoh ? ' <span class="tag">contoh</span>' : '') + (p.pengguna ? ' <span class="tag">ditambahkan</span>' : '') + '<br><span class="small">' + esc(p.bentuk) + '</span></button>').join('') || '<p class="small">Tidak ditemukan. Ketuk "Tambah obat baru ke daftar".</p>';
+  $('plist').querySelectorAll('button').forEach(b => b.addEventListener('click', () => pilihProduk(prod(b.dataset.k), null)));
+}
+function pilihProduk(p, rx, namaTebak) {
+  if (!p) { $('qrMsg').textContent = 'Kode obat tidak dikenal.'; return; }
+  $('tNama').value = namaTebak || '';
+  $('tBrosur').value = '';
+  $('boxBrosur').classList.toggle('hide', !!rx || !!p.bud_brosur);
+  pilih = p; pending = rx; daftar();
+  $('formTambah').classList.remove('hide');
+  $('pilihNama').textContent = p.nama + (p.contoh ? ' (data contoh)' : '');
+  $('verifNote').textContent = rx ? '✓ Dari QR apoteker ' + rx.apotek + '. Data mengikuti etiket.' : 'Tanpa QR apoteker, hasil berupa perkiraan.';
+  $('tBuka').value = rx ? rx.buka : TA.today();
+  $('tBuka').disabled = !!rx;
+  $('boxTerapi').classList.toggle('hide', !p.antibiotik);
+  $('tLama').value = rx && rx.lama ? rx.lama : '';
+  $('tLama').disabled = !!rx;
+  $('simpanInfo').textContent = p.simpan ? 'Penyimpanan: ' + p.simpan : '';
+  $('langkah1').classList.add('hide'); $('formBaru').classList.add('hide');
+  $('scr').scrollTop = 0;
+}
+function keLangkah1() { pilih = null; pending = null; $('formTambah').classList.add('hide'); $('formBaru').classList.add('hide'); $('langkah1').classList.remove('hide'); daftar(); }
+$('gantiObat').addEventListener('click', keLangkah1);
+$('cari').addEventListener('input', daftar);
+$('batalTambah').addEventListener('click', keLangkah1);
+
+/* Obat baru buatan pengguna */
+const KEYP = 'ta.produk.v1';
+const produkSendiri = () => { try { const v = JSON.parse(localStorage.getItem(KEYP)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+function isiPilihanApoteker() { $('aProd').innerHTML = P.map(x => '<option value="' + esc(x.kode) + '">' + esc(x.nama) + (x.contoh ? ' (contoh)' : '') + (x.pengguna ? ' (ditambahkan)' : '') + '</option>').join(''); }
+function bukaBaru(nama, bentuk, antib) {
+  $('bNama').value = nama || ''; $('bBentuk').value = bentuk || ''; $('bAntib').checked = !!antib;
+  ['bZat', 'bBud', 'bSimpan'].forEach(i => $(i).value = ''); $('bMsg').textContent = '';
+  $('langkah1').classList.add('hide'); $('formTambah').classList.add('hide'); $('formBaru').classList.remove('hide');
+  $('scr').scrollTop = 0; $('bNama').focus();
+}
+$('bukaBaru').addEventListener('click', () => bukaBaru($('cari').value.trim() && !/^umum$/i.test($('cari').value.trim()) ? $('cari').value.trim() : ''));
+$('batalBaru').addEventListener('click', keLangkah1);
+$('simpanBaru').addEventListener('click', () => {
+  const nama = $('bNama').value.trim(), v = $('bBentuk').value;
+  if (!nama || !v) { $('bMsg').textContent = 'Isi nama obat dan pilih bentuk sediaan.'; return; }
+  const [kategori, sub, grup] = v.split('|');
+  const label = $('bBentuk').options[$('bBentuk').selectedIndex].textContent;
+  const np = { kode: 'U' + uid(), nama: nama.slice(0, 60), pengguna: true, bentuk: label + ($('bZat').value.trim() ? ' · ' + $('bZat').value.trim().slice(0, 60) : ''), grup, kategori, antibiotik: $('bAntib').checked, sumberIsi: $('bAsal').value };
+  if (sub) np.sub = sub;
+  if (Number($('bBud').value) > 0) np.bud_brosur = Number($('bBud').value);
+  if ($('bSimpan').value.trim()) np.simpan = $('bSimpan').value.trim().slice(0, 120);
+  const mine = produkSendiri(); mine.push(np);
+  try { localStorage.setItem(KEYP, JSON.stringify(mine)); } catch (e) {}
+  P.push(np); isiPilihanApoteker(); daftar();
+  pilihProduk(np, null, '');
+});
+const OCR_BENTUK = { G1: 'steril_multidosis||mata', G2: 'steril_dosis_tunggal||mata', G6: 'rekonstitusi||cair', G8: 'insulin||insulin', G3: 'racikan|padat_tidak_berair|padat' };
+$('ocrBaru').addEventListener('click', () => {
+  const k = ocrUsulan || {};
+  let b = OCR_BENTUK[k.kode] || '';
+  if (k.kode === 'G7') b = /tablet/.test(k.alasan) ? 'nonsteril_pabrik||padat' : /krim/.test(k.alasan) ? 'nonsteril_pabrik||semipadat' : 'nonsteril_pabrik||cair';
+  bukaBaru(k.nama || '', b, k.antibiotik && k.antibiotik.length);
+});
+$('simpanObat').addEventListener('click', () => {
+  if (!pilih || !$('tBuka').value) return;
+  const it = { id: uid(), kode: pilih.kode, buka: $('tBuka').value };
+  if ($('tED').value) it.ed = $('tED').value;
+  if ($('tNama').value.trim()) it.nama = $('tNama').value.trim().slice(0, 60);
+  if (!pending && Number($('tBrosur').value) > 0) it.budBrosur = Number($('tBrosur').value);
+  const lama = Number($('tLama').value);
+  if (pilih.antibiotik && lama > 0) it.selesai = TA.add(it.buka, lama);
+  if (pending) Object.assign(it, { verif: true, apotek: pending.apotek, kontak: pending.kontak, dosis: pending.dosis, budApoteker: pending.bud || undefined, alasan: pending.alasan || undefined });
+  items.unshift(it); save();
+  $('tED').value = ''; $('cari').value = ''; keLangkah1();
+  show('obat'); detail(it.id);
+});
+
+function bacaQR(teks) {
+  teks = (teks || '').trim();
+  if (teks.startsWith('TA:P:')) return pilihProduk(prod(teks.slice(5)), null);
+  if (teks.startsWith('TA:R:')) {
+    const f = teks.slice(5).split('|').map(decodeURIComponent);
+    const [kode, buka, lama, dosis, bud, alasan, apotek, kontak] = f;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(buka || '')) { $('qrMsg').textContent = 'Kode QR apoteker tidak lengkap.'; return; }
+    $('qrMsg').textContent = 'QR apoteker terbaca.';
+    return pilihProduk(prod(kode), { buka, lama, dosis, bud, alasan, apotek, kontak });
+  }
+  $('qrMsg').textContent = 'Bukan kode OBATKU. Coba cari obat di daftar.';
+}
+$('bacaKode').addEventListener('click', () => bacaQR($('kodeQR').value));
+let ocrW = null, ocrUsulan = null;
+const ocrSet = (t, pct) => { $('ocrBox').classList.remove('hide'); $('ocrStatus').textContent = t; if (pct != null) $('ocrFill').style.width = Math.round(pct * 100) + '%'; };
+function muatSkrip(src) { return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+async function siapkanOCR() {
+  if (ocrW) return ocrW;
+  if (typeof Tesseract === 'undefined') await muatSkrip('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  const habis = new Promise((_, no) => setTimeout(() => no(new Error('waktu habis')), 90000));
+  ocrW = await Promise.race([Tesseract.createWorker(['ind', 'eng'], 1, { logger: m => { if (m.status === 'recognizing text') ocrSet('Membaca teks…', m.progress); else if (/load|initializ/.test(m.status || '')) ocrSet('Menyiapkan pembaca teks (pertama kali sekitar 8 MB)…', m.progress); } }), habis]);
+  return ocrW;
+}
+function tampilUsulan(k) {
+  ocrUsulan = k;
+  $('ocrHasil').classList.remove('hide');
+  const p = k.kode && prod(k.kode);
+  $('ocrUsul').textContent = p ? p.nama.replace(/^Umum: /, '') : 'tidak dapat ditentukan';
+  $('ocrTanya').textContent = p ? 'Bukan itu? Pilih bentuk obatnya:' : 'Pilih bentuk obatnya:';
+  $('ocrAlasan').textContent = p ? 'Ditemukan kata: ' + k.kata.join(', ') + (k.antibiotik.length ? ' · mengandung antibiotik: ' + k.antibiotik.slice(0, 2).join(', ') : '') + (k.yakin === 'rendah' ? ' · keyakinan rendah, periksa lagi' : '') : 'Tidak ada tulisan bentuk sediaan di foto. Coba foto sisi kemasan yang bertuliskan bentuknya (misalnya sirup kering, tetes mata, salep), atau pilih langsung di bawah.';
+  $('ocrPakai').classList.toggle('hide', !p);
+  ocrSet(p ? 'Teks terbaca. Periksa usulannya.' : 'Teks terbaca, tapi kategori belum dikenali.', 1);
+}
+$('ocrPakai').addEventListener('click', () => { if (ocrUsulan && ocrUsulan.kode) pilihProduk(prod(ocrUsulan.kode), null, ocrUsulan.nama); });
+$('ocrPilih').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) pilihProduk(prod(b.dataset.k), null, ocrUsulan ? ocrUsulan.nama : ''); });
+$('ocrLain').addEventListener('click', () => { $('cari').value = 'Umum'; daftar(); $('cari').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+$('ocrUlang').addEventListener('click', () => tampilUsulan(KLAS.klasifikasi($('ocrTeks').value)));
+$('fotoQR').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('ocrHasil').classList.add('hide'); $('qrMsg').textContent = '';
+  const img = new Image();
+  img.onload = async () => {
+    const c = document.createElement('canvas'); const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(img.src);
+    const d = x.getImageData(0, 0, c.width, c.height);
+    const q = typeof jsQR === 'function' ? jsQR(d.data, c.width, c.height) : null;
+    if (q && q.data.startsWith('TA:')) { $('ocrBox').classList.add('hide'); return bacaQR(q.data); }
+    for (let i = 0; i < d.data.length; i += 4) { const g = 0.3 * d.data[i] + 0.59 * d.data[i + 1] + 0.11 * d.data[i + 2]; d.data[i] = d.data[i + 1] = d.data[i + 2] = g; }
+    x.putImageData(d, 0, 0);
+    try {
+      ocrSet('Menyiapkan pembaca teks…', 0);
+      const w = await siapkanOCR();
+      const { data } = await w.recognize(c);
+      $('ocrTeks').value = data.text.trim();
+      tampilUsulan(KLAS.klasifikasi(data.text));
+    } catch (err) {
+      ocrW = null;
+      ocrSet('Pembacaan foto gagal (periksa koneksi internet; pertama kali perlu mengunduh sekitar 8 MB). Sementara itu, pilih kategori di daftar di bawah.', 0);
+      $('cari').value = 'Umum'; daftar();
+    }
+  };
+  img.src = URL.createObjectURL(f);
+});
+
+/* Mode apoteker */
+const CEK = ['Cara menyimpan sudah dijelaskan', 'Tanggal batas pakai sudah ditunjukkan', 'Tanda obat rusak sudah dijelaskan', 'Sisa antibiotik tidak disimpan, dibawa ke drop box ABSO'];
+function apoteker() {
+  const p = prod($('aProd').value); if (!p) return;
+  $('aTerapiBox').classList.toggle('hide', !p.antibiotik);
+  const r = TA.hitung({ buka: $('aTgl').value || TA.today() }, p, S.aturan);
+  const s = sumberAturan(r, p, {})[0];
+  $('saran').innerHTML = r.budHari ? '<b>Saran sistem: ' + r.budHari + ' hari</b> (' + esc(r.aturan.id) + ')<br><span class="small">' + esc(s ? s.judul + ' · ' + s.lembaga : r.aturan.hasil) + '</span>' :
+    '<b>Sistem tidak punya angka untuk obat ini</b> (' + esc(r.aturan?.id || '') + ').<br><span class="small">Isi batas pakai dari brosur produk dan tulis sumbernya di kolom alasan.</span>';
+  if (!r.budHari) { $('aUbah').checked = true; }
+  $('aSetuju').disabled = !r.budHari;
+  $('ubahBox').classList.toggle('hide', !$('aUbah').checked);
+  $('ceklis').innerHTML = CEK.map((c, i) => (i === 3 && !p.antibiotik) ? '' : '<label><input type="checkbox" id="ck' + i + '"> ' + esc(c) + '</label>').join('');
+  $('ceklis').querySelectorAll('input').forEach(x => x.addEventListener('change', valid));
+  valid();
+}
+function valid() {
+  const p = prod($('aProd').value);
+  const ok = [...$('ceklis').querySelectorAll('input')].every(x => x.checked) && $('aTgl').value &&
+    (!$('aUbah').checked || (Number($('aBud').value) > 0 && $('aAlasan').value.trim().length > 2)) && (!p.antibiotik || Number($('aLama').value) > 0);
+  $('buatQR').disabled = !ok;
+}
+['aTgl', 'aLama', 'aBud', 'aAlasan', 'aSetuju', 'aUbah'].forEach(i => $(i).addEventListener('input', () => { $('ubahBox').classList.toggle('hide', !$('aUbah').checked); valid(); }));
+['aSetuju', 'aUbah'].forEach(i => $(i).addEventListener('change', () => { $('ubahBox').classList.toggle('hide', !$('aUbah').checked); valid(); }));
+$('aProd').addEventListener('change', apoteker);
+$('aTgl').addEventListener('change', apoteker);
+let kodeAkhir = '';
+$('buatQR').addEventListener('click', () => {
+  const p = prod($('aProd').value);
+  const ubah = $('aUbah').checked;
+  const lama = p.antibiotik ? $('aLama').value : '';
+  const f = [p.kode, $('aTgl').value, lama, $('aDosis').value, ubah ? $('aBud').value : '', ubah ? $('aAlasan').value.trim() : '', $('aApotek').value.trim(), $('aKontak').value.trim()];
+  kodeAkhir = 'TA:R:' + f.map(encodeURIComponent).join('|');
+  const r = TA.hitung({ buka: f[1], budApoteker: f[4] || undefined, selesai: lama ? TA.add(f[1], Number(lama)) : undefined }, p, S.aturan, f[1]);
+  $('etiketTeks').innerHTML = '<b>' + esc(p.nama) + '</b><br>' + (p.kategori === 'rekonstitusi' ? 'Dilarutkan: ' : 'Dibuka/diracik: ') + tgl(f[1]) +
+    '<br><b>Buang setelah: ' + (r.batas ? tgl(r.batas) : 'tanyakan apoteker') + '</b>' + (lama ? '<br>Habiskan dalam ' + esc(lama) + ' hari. Jangan simpan sisanya.' : '') +
+    (f[3] ? '<br>Dosis: ' + esc(f[3]) + ' mL' : '') + (p.simpan ? '<br>' + esc(p.simpan) : '') + '<br><small>' + esc(f[6]) + ' · ' + esc(f[7]) + '</small>';
+  $('kodeTeks').textContent = kodeAkhir;
+  $('qrBox').innerHTML = '';
+  if (typeof QRCode === 'function') new QRCode($('qrBox'), { text: kodeAkhir, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  else $('qrBox').textContent = 'Pembuat QR belum termuat.';
+  $('hasilQR').classList.remove('hide'); $('aMsg').textContent = '';
+  $('hasilQR').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('salinKode').addEventListener('click', () => navigator.clipboard.writeText(kodeAkhir).then(() => $('aMsg').textContent = 'Kode tersalin.', () => $('aMsg').textContent = 'Gagal menyalin. Salin manual dari teks di atas.'));
+$('simpanPNG').addEventListener('click', async () => {
+  const c = $('qrBox').querySelector('canvas'); if (!c) return;
+  try {
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    await unduh('qr-etiket.png', blob); $('aMsg').textContent = 'Gambar QR disimpan.';
+  } catch (e) { $('aMsg').textContent = e && e.code === 'declined' ? 'Penyimpanan dibatalkan.' : 'Unduhan tidak tersedia di tampilan ini. Salin kodenya, atau ambil tangkapan layar QR.'; }
+});
+$('cobaPasien').addEventListener('click', () => { show('tambah'); $('kodeQR').value = kodeAkhir; bacaQR(kodeAkhir); });
+
+/* Dasar ilmiah */
+function dasarIlmiah() {
+  $('metaWarn').textContent = S.meta.peringatan;
+  $('dAturan').innerHTML = S.aturan.map(a => '<details class="src"><summary>' + esc(a.id) + (a.status === 'tidak_dipakai' ? ' (tidak dipakai)' : '') + '</summary><p><b>Kondisi:</b> ' + esc(a.kondisi) + '</p><p><b>Hasil:</b> ' + esc(a.hasil) + '</p>' +
+    (a.mekanisme_awam ? '<p><b>Kenapa:</b> ' + esc(a.mekanisme_awam) + '</p>' : '') + '<p class="small">Tingkat: ' + esc(TINGKAT[a.tingkat] || a.tingkat) + ' · Sumber: ' + esc((a.sumber || []).join(', ') || 'belum ada') + (a.sumber_pendukung ? ' · Pendukung: ' + esc(a.sumber_pendukung.join(', ')) : '') + '</p>' + (a.catatan ? '<p class="small">' + esc(a.catatan) + '</p>' : '') + '</details>').join('');
+  $('dKonflik').innerHTML = S.konflik.map(konflikHTML).join('');
+  $('dSumber').innerHTML = S.sumber.map(s => '<div id="src-' + esc(s.id) + '">' + srcHTML(s).replace('<h4>', '<h4>' + esc(s.id) + ' · ') + '</div>').join('');
+}
+
+addEventListener('claude:export', e => e.detail.setRows('#list', items.map(it => { const p = prod(it.kode); const r = p ? TA.hitung(it, p, S.aturan) : {}; return { Obat: p ? p.nama : it.kode, Dibuka: tgl(it.buka), 'Batas pakai': r.batas ? tgl(r.batas) : 'tanyakan apoteker', Status: r.status || '', Diverifikasi: it.verif ? 'ya' : 'tidak' }; })));
+
+window.OBATKU = { get S() { return S; }, prod, load }; // dipakai notifikasi.js
+const ambil = f => fetch(f).then(r => { if (!r.ok) throw new Error('file ' + f + ' tidak ditemukan (' + r.status + ')'); return r.json(); });
+Promise.resolve().then(() => [JSON.parse(document.getElementById('dataSumber').textContent), JSON.parse(document.getElementById('dataProduk').textContent)]).then(([s, p]) => {
+  S = s; P = p.concat(produkSendiri());
+  items = load(); if (!items) { items = seed(); save(); }
+  isiPilihanApoteker();
+  $('aTgl').value = TA.today();
+  daftar(); apoteker(); dasarIlmiah(); show(role ? (role === 'apoteker' ? 'apoteker' : 'home') : 'mulai');
+}).catch(err => {
+  console.error(err);
+  const pesan = '<div class="empty"><p style="margin:0 0 6px"><b>Aplikasi gagal memuat data.</b></p><p class="small" style="margin:0">Pastikan semua file ikut terunggah, lalu muat ulang halaman. Rincian: ' + esc(err && err.message || err) + '</p></div>';
+  $('list').innerHTML = pesan; $('homeList').innerHTML = pesan; $('ceklis').innerHTML = pesan;
+});
+}
+</script>
+<script src="notifikasi.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
