@@ -15,8 +15,8 @@
   function tanggal() {
     const { S, prod, load } = window.OBATKU;
     const hari = TA.today(), set = new Set();
-    for (const it of load() || []) {
-      const p = !it.contoh && prod(it.kode);
+    for (const it of load()) {
+      const p = prod(it.kode);
       if (!p) continue;
       const r = TA.hitung(it, p, S.aturan);
       if (r.stop === 'rusak') continue;
@@ -32,11 +32,73 @@
   const sinkron = sub => kirim('POST', { subscription: sub.toJSON(), dates: tanggal(), tz: -new Date().getTimezoneOffset() });
   const keByte = s => Uint8Array.from(atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
+  // Pilihan pengguna: 'aktif' = mau notifikasi, 'mati' = sengaja dimatikan, jangan ditawarkan lagi.
+  const KUNCI = 'ta.notif.v1';
+  const pilihan = () => { try { return localStorage.getItem(KUNCI); } catch { return null; } };
+  const catat = v => { try { localStorage.setItem(KUNCI, v); } catch {} };
+  const $ = id => document.getElementById(id);
+  const PRIVASI = 'Server hanya menyimpan alamat notifikasi HP-mu, tanggal pengingat, dan zona waktu. Nama obat tidak dikirim.';
+  const CARA_IOS = 'Di iPhone: buka di Safari, ketuk Bagikan, pilih Tambahkan ke Layar Utama, lalu buka OBATKU dari ikon itu.';
+
+  // Harus dipanggil langsung dari ketukan: browser hanya menampilkan izin setelah ada ketukan pengguna.
+  let proses = null;
+  const pasang = () => proses ||= (async () => {
+    if (await Notification.requestPermission() !== 'granted') return 'Izin notifikasi belum diberikan. Izinkan di pengaturan HP atau browser, lalu coba lagi.';
+    catat('aktif');
+    try {
+      const { publicKey } = await (await fetch('/api/push')).json();
+      const reg = await navigator.serviceWorker.ready;
+      const baru = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keByte(publicKey) });
+      try { await sinkron(baru); } catch (e) { await baru.unsubscribe(); throw e; }
+      return '';
+    } catch (e) {
+      console.error(e);
+      return 'Notifikasi gagal dipasang. Periksa koneksi internet, lalu coba lagi.';
+    }
+  })().finally(() => { proses = null; });
+
+  async function pasangDanTampil() {
+    [tombol, $('nPasang')].forEach(b => { b.disabled = true; });
+    const gagal = await pasang();
+    [tombol, $('nPasang')].forEach(b => { b.disabled = false; });
+    if (!gagal) {
+      const reg = await navigator.serviceWorker.ready;
+      reg.showNotification('OBATKU', { body: 'Notifikasi sudah terpasang. Kamu akan diingatkan saat obat mendekati batas pakai.', icon: 'icon-192.png', tag: 'obatku' }).catch(console.error);
+    }
+    await tampil(gagal);
+    await kartu(gagal);
+  }
+
+  // Kartu di Beranda bagi yang notifikasinya belum terpasang.
+  async function kartu(pesan) {
+    const perluIkon = !didukung && iOS && !terpasang;
+    const perlu = pilihan() !== 'mati' && (perluIkon || (didukung && !(await langganan())));
+    $('nKartu').classList.toggle('hide', !perlu);
+    $('nPasang').classList.toggle('hide', !didukung);
+    $('nKartuInfo').textContent = pesan || (perluIkon ? CARA_IOS : 'Ketuk sekali untuk diingatkan pada H-3 dan hari H. ' + PRIVASI);
+  }
+
+  function saatMulai() {
+    const teks = $('nMulai');
+    if (didukung && pilihan() !== 'mati') teks.textContent = 'Notifikasi langsung dipasang saat kamu masuk. Pilih Izinkan jika diminta. ' + PRIVASI;
+    else if (!didukung && iOS && !terpasang) teks.textContent = 'Agar notifikasi bisa dipasang. ' + CARA_IOS;
+    else teks.textContent = '';
+    teks.classList.toggle('hide', !teks.textContent);
+  }
+
+  document.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', async () => {
+    if (!didukung || pilihan() === 'mati') return;
+    if (Notification.permission === 'granted' && await langganan()) return;
+    pasangDanTampil();
+  }));
+  $('nPasang').addEventListener('click', pasangDanTampil);
+  $('nNanti').addEventListener('click', () => { catat('mati'); saatMulai(); kartu(); });
+
   async function tampil(pesan) {
     if (!didukung) {
       tombol.classList.add('hide');
       info.textContent = iOS && !terpasang
-        ? 'Di iPhone: buka di Safari, ketuk Bagikan, pilih Tambahkan ke Layar Utama, lalu buka OBATKU dari ikon itu.'
+        ? CARA_IOS
         : 'Browser ini belum mendukung notifikasi. Gunakan pengingat kalender.';
       return;
     }
@@ -44,30 +106,26 @@
     tombol.textContent = aktif ? 'Matikan notifikasi' : 'Aktifkan notifikasi';
     info.textContent = pesan || (aktif
       ? 'Aktif. Pengingat dikirim sekitar jam 07.00 pada H-3, hari H, dan akhir terapi antibiotik.'
-      : 'Jika diaktifkan, server menyimpan alamat notifikasi HP-mu, tanggal pengingat, dan zona waktu. Nama obat tidak dikirim.');
+      : 'Belum aktif. ' + PRIVASI);
   }
 
   tombol.addEventListener('click', async () => {
+    // Tanpa izin pasti belum berlangganan; langsung minta izin selagi ketukan masih berlaku.
+    if (Notification.permission !== 'granted') return pasangDanTampil();
+    const sub = await langganan();
+    if (!sub) return pasangDanTampil();
     tombol.disabled = true;
     let pesan;
     try {
-      const sub = await langganan();
-      if (sub) {
-        await kirim('DELETE', { endpoint: sub.endpoint });
-        await sub.unsubscribe();
-      } else if (await Notification.requestPermission() !== 'granted') {
-        pesan = 'Izin notifikasi ditolak. Ubah di pengaturan HP atau browser.';
-      } else {
-        const { publicKey } = await (await fetch('/api/push')).json();
-        const baru = await (await navigator.serviceWorker.ready).pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keByte(publicKey) });
-        try { await sinkron(baru); } catch (e) { await baru.unsubscribe(); throw e; }
-      }
+      await kirim('DELETE', { endpoint: sub.endpoint });
+      await sub.unsubscribe();
+      catat('mati');
     } catch (e) {
       console.error(e);
       pesan = 'Gagal. Periksa koneksi internet, lalu coba lagi.';
     }
     tombol.disabled = false;
-    tampil(pesan);
+    tampil(pesan); saatMulai(); kartu();
   });
 
   // Kirim ulang tanggal setiap kali daftar obat berubah.
@@ -85,5 +143,12 @@
   ['click', 'change', 'visibilitychange'].forEach(n => document.addEventListener(n, jadwalkan, true));
   addEventListener('online', jadwalkan);
   jadwalkan();
-  tampil();
+
+  (async () => {
+    saatMulai();
+    // Izin sudah ada tetapi langganan hilang (mis. pemasangan lalu gagal karena offline): pasang ulang diam-diam.
+    if (didukung && pilihan() === 'aktif' && Notification.permission === 'granted' && !(await langganan())) await pasang();
+    await tampil();
+    await kartu();
+  })();
 })();
